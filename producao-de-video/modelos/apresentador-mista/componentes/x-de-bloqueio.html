@@ -1,0 +1,15 @@
+<!-- X de bloqueio (aprovado em 2026-10-03). Coloque dentro do <svg> do diagrama.
+     CX, CY = centro geométrico da ligação (metade entre origem e destino; metade entre as linhas cortadas). -->
+<defs><filter id="pincel" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="r"/><feDisplacementMap in="SourceGraphic" in2="r" scale="7"/></filter></defs>
+<g id="bX" opacity="0" transform="translate(CX CY)">
+  <g stroke="#fff" stroke-width="40" stroke-linecap="round" fill="none"><path d="M -58 -62 C -20 -20, 20 22, 62 64"/><path d="M 60 -66 C 18 -22, -22 24, -62 62"/></g>
+  <g filter="url(#pincel)" stroke="var(--marca-alerta)" stroke-linecap="round" fill="none">
+    <path id="bX1" d="M -58 -62 C -20 -20, 20 22, 62 64" stroke-width="24"/>
+    <path id="bX2" d="M 60 -66 C 18 -22, -22 24, -62 62" stroke-width="22"/></g></g>
+<!-- GSAP (T = instante da palavra que nega a ligação; T0 = início da cena):
+["#bX1", "#bX2"].forEach((id, i) => { const el = document.querySelector(id), L = el.getTotalLength();
+  tl.set(el, { attr: { "stroke-dasharray": L, "stroke-dashoffset": L } }, T0);
+  tl.to(el, { attr: { "stroke-dashoffset": 0 }, duration: .16, ease: "power2.out" }, T + i * .14); });
+tl.set("#bX", { opacity: 1 }, T);
+tl.fromTo("#bX", { scale: 1.25, svgOrigin: "CX CY" }, { scale: 1, duration: .35, ease: "back.out(3)", immediateRender: false }, T + .14);
+-->

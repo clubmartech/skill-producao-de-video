@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <!--
+      Modelo apresentador-mista-9x16 — composição PRÓPRIA do vertical (não é o 16:9 escalado). 2026-10-09.
+      Grade (registro visual de vídeo do projeto, ajustada à zona do Instagram): topo 0–269 sem texto · logo y 290 ·
+      CONTEÚDO y 380–880 · FAIXA DE TÍTULO/LEGENDA y 900–1100 · ROSTO y 1130–1580 · rodapé 1536+ só rosto/decoração.
+      Margem: x 140–940 (faixa de 104–110 px numa borda, zona da interface à direita de 950).
+      Três planos do rosto (constante PLANO): P1 rosto grande · P2 rosto em cartão embaixo, conteúdo em cima ·
+      P3 conteúdo em cima (lista y 600–950), rosto em círculo de 720 px centrado na base (y 1180–1900).
+      Regras: toda cena abre com título ou rótulo NA palavra que a abre; o plano novo entra 0,15 s antes de a saída
+      terminar; círculo ↔ cartão: move já com a forma de destino ou troca a forma parado (nada de retângulo solto).
+      Faixa: listras em CSS que chegam inteiras às duas bordas (sem degradê de máscara). Troque PLANO, textos e tempos.
+      Exemplo de preenchimento: trecho base "inovação × tecnologia" (tempos da fala montada, fala.palavras.json).
+    -->
+    <style>
+/*MARCA:BEGIN*/
+/* gerado por scripts/aplicar_marca.py a partir do marca.json de Empresa Exemplo */
+:root{
+  --marca-primaria: #2563EB;
+  --marca-primaria-rgb: 37,99,235;
+  --marca-clara: #628FF1;
+  --marca-clara-rgb: 98,143,241;
+  --marca-media: #2157CF;
+  --marca-escura: #143681;
+  --marca-escura-rgb: 20,54,129;
+  --marca-suave: #EEF3FD;
+  --marca-suave-2: #CFDDFB;
+  --marca-secundaria: #0F172A;
+  --marca-destaque: #F59E0B;
+  --marca-destaque-rgb: 245,158,11;
+  --marca-fundo: #FFFFFF;
+  --marca-fundo-rgb: 255,255,255;
+  --marca-texto: #111827;
+  --marca-texto-rgb: 17,24,39;
+  --marca-fundo-video: #0F172A;
+  --marca-fundo-video-rgb: 15,23,42;
+  --marca-fundo-video-2: #222A3B;
+  --marca-alerta: #E5484D;
+  --marca-apoio-1: #5A25EB;
+  --marca-apoio-1-rgb: 90,37,235;
+  --marca-apoio-2: #EB25B5;
+  --marca-apoio-2-rgb: 235,37,181;
+  --marca-apoio-3: #EB5A25;
+  --marca-apoio-3-rgb: 235,90,37;
+  --marca-apoio-4: #D7EB25;
+  --marca-apoio-4-rgb: 215,235,37;
+  --marca-apoio-5: #25EB3A;
+  --marca-apoio-5-rgb: 37,235,58;
+  --marca-apoio-6: #25E7EB;
+  --marca-apoio-6-rgb: 37,231,235;
+  --fonte-titulo: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+/*MARCA:END*/
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--marca-fundo-video); font-family: var(--fonte-texto); color: #fff; }
+      #root { position: relative; width: 1080px; height: 1920px; background: var(--marca-fundo-video); overflow: hidden; }
+      .scene { position: absolute; inset: 0; }
+      .abs { position: absolute; }
+      #mesh { position: absolute; inset: -15%; background:
+        radial-gradient(44% 26% at 26% 28%, rgb(var(--marca-primaria-rgb) / .30), transparent 70%),
+        radial-gradient(44% 26% at 76% 80%, rgb(var(--marca-escura-rgb) / .45), transparent 70%),
+        radial-gradient(30% 18% at 60% 6%, rgb(var(--marca-clara-rgb) / .14), transparent 70%); }
+      .strip { opacity: 0; }
+      /* listras da marca (violeta/preto 26 + 14 px) de ponta a ponta: sem máscara, chegam inteiras ao topo e à base (regra do dono, 2026-10-09) */
+      .listras { top: 0; width: 104px; height: 1920px; background: repeating-linear-gradient(180deg, var(--marca-primaria) 0 26px, rgba(0,0,0,0) 26px 40px); }
+      #grain { position: absolute; inset: -200px; opacity: .05; mix-blend-mode: screen;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"); }
+      .cam { --k: 0; clip-path: inset(calc(107px * var(--k)) 0px calc(107px * var(--k)) 0px round calc(30px + 295px * var(--k)));
+        position: absolute; left: 0; top: 0; width: 650px; height: 864px; object-fit: cover; border-radius: 30px;
+        box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 3px rgb(var(--marca-clara-rgb) / .35); transform-origin: 0 0; }
+      .card { position: absolute; background: var(--marca-fundo); color: var(--marca-texto); border-radius: 28px; box-shadow: 0 40px 90px rgba(0,0,0,.55); overflow: hidden; }
+      /* tamanhos mínimos do 9:16 (crítica de 2026-10-08): rótulo/pill ≥ 42 · título ≥ 96 · CTA ≥ 56 · url ≥ 40 */
+      .lab { font-size: 42px; font-weight: 700; color: var(--marca-escura); display: inline-flex; align-items: center; border: 3px solid currentColor; border-radius: 60px; padding: 8px 30px 12px; white-space: nowrap; }
+      .lab.cl { color: #fff; border-color: var(--marca-clara); }   /* rótulo sobre preto: texto branco, contorno roxo claro (contraste no celular) */
+      .big { font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
+      .vl { color: var(--marca-clara); } .vd { color: var(--marca-primaria); }
+      .wd { display: inline-block; }
+      .pill { position: absolute; background: var(--marca-fundo-video); color: #fff; border-radius: 80px; font-weight: 700; white-space: nowrap; padding: 20px 44px 24px; font-size: 56px; box-shadow: inset 0 0 0 4px var(--marca-primaria); }
+      .chk { position: absolute; display: flex; align-items: center; gap: 26px; font-size: 64px; font-weight: 600; white-space: nowrap; }
+      .chk i { width: 44px; height: 44px; border-radius: 50%; border: 5px solid var(--marca-primaria); display: block; }
+      .chip { position: absolute; display: inline-flex; align-items: center; background: var(--marca-fundo-video); color: #fff; border-radius: 60px; padding: 14px 32px 18px; font-size: 50px; font-weight: 700; box-shadow: inset 0 0 0 4px var(--marca-primaria); white-space: nowrap; }
+      .node { position: absolute; background: var(--marca-fundo-video); color: #fff; border-radius: 80px; font-weight: 700; font-size: 56px; padding: 18px 44px 22px; border: 4px solid var(--marca-primaria); white-space: nowrap; }
+      .late, .tr { opacity: 0; }
+      /* cartão final (feixes de luz, aprovado 2026-10-04) no vertical */
+      #fim { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--marca-fundo-video); }
+      #fGlow { position: absolute; left: 40px; top: 420px; width: 1000px; height: 1000px; background: radial-gradient(50% 50% at 50% 50%, rgb(var(--marca-primaria-rgb) / .34), rgb(var(--marca-primaria-rgb) / 0) 70%); opacity: 0; }
+      #lgWrap { position: relative; width: 840px; height: 229px; }
+      #lgWrap img { position: absolute; left: 0; top: 0; width: 840px; height: 229px; }
+      #lgDim { filter: brightness(.16) drop-shadow(-2px -2px 0 rgb(var(--marca-clara-rgb) / .45)) drop-shadow(4px 4px 3px rgba(0,0,0,.9)); }
+      #lgLit { --mx: -20%; --trail: 0; filter: drop-shadow(0 0 18px rgb(var(--marca-primaria-rgb) / .55));
+        -webkit-mask-image: linear-gradient(105deg, rgba(0,0,0,var(--trail)) 0%, rgba(0,0,0,var(--trail)) calc(var(--mx) - 14%), #000 var(--mx), rgba(0,0,0,0) calc(var(--mx) + 12%));
+        mask-image: linear-gradient(105deg, rgba(0,0,0,var(--trail)) 0%, rgba(0,0,0,var(--trail)) calc(var(--mx) - 14%), #000 var(--mx), rgba(0,0,0,0) calc(var(--mx) + 12%)); }
+      #beams { position: absolute; left: -700px; top: -300px; width: 2480px; height: 2520px; transform: rotate(-16deg); mix-blend-mode: screen; pointer-events: none; }
+      .beam { position: absolute; top: 0; left: 0; height: 2520px; filter: blur(14px); }
+      #bV { width: 300px; background: linear-gradient(90deg, rgb(var(--marca-primaria-rgb) / 0), rgb(var(--marca-clara-rgb) / .95) 50%, rgb(var(--marca-primaria-rgb) / 0)); }
+      #bB { width: 180px; background: linear-gradient(90deg, rgb(var(--marca-apoio-5-rgb) / 0), rgb(var(--marca-apoio-5-rgb) / .75) 50%, rgb(var(--marca-apoio-5-rgb) / 0)); }
+      #bW { width: 120px; background: linear-gradient(90deg, rgb(var(--marca-destaque-rgb) / 0), rgb(var(--marca-destaque-rgb) / .55) 50%, rgb(var(--marca-destaque-rgb) / 0)); }
+      #bC { width: 34px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95) 50%, rgba(255,255,255,0)); filter: blur(4px); }
+      #bS { width: 700px; background: linear-gradient(90deg, rgb(var(--marca-primaria-rgb) / 0), rgb(var(--marca-primaria-rgb) / .28) 50%, rgb(var(--marca-primaria-rgb) / 0)); filter: blur(30px); }
+      #tagline, #cta, #url { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40.2" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="40.2" data-track-index="0"></audio>
+
+      <!-- MESA: malha violeta + faixa de borda ANCORADA (altura inteira, 1920) + logo no canto oposto -->
+      <div class="scene clip" id="desk" data-start="0" data-duration="35.6" data-track-index="1">
+        <div id="mesh" style="opacity:.85"></div>
+        <div id="fLisE" class="abs strip listras" style="left:0"></div>
+        <div id="fLisD" class="abs strip listras" style="left:976px"></div>
+        <img id="logoHud" class="abs" src="assets/logo-escuro.svg" style="left:0;top:290px;width:218px;height:60px"/>
+      </div>
+
+      <!-- A · P1 rosto grande: gancho + título na faixa de conteúdo -->
+      <div class="scene clip" id="sA" data-start="0" data-duration="7.9" data-track-index="6">
+        <div id="aT1" class="big abs" style="left:140px;top:500px;font-size:100px;white-space:nowrap"><span class="wd aw late">Cria</span> <span class="wd aw late">algo</span> <span class="wd aw late vl">novo</span></div>
+        <div id="aT2" class="big abs late" style="left:140px;top:500px;font-size:100px;white-space:nowrap">Ou <span class="vl">aperfeiçoa</span></div>
+        <div id="aSub" class="abs late" style="left:140px;top:616px;width:690px;height:9px;border-radius:5px;background:var(--marca-primaria);transform-origin:0 50%"></div>
+      </div>
+
+      <!-- B · P2 rosto em cartão embaixo; conteúdo em cima; pill de estado na faixa de título -->
+      <div class="scene clip" id="sB" data-start="7.6" data-duration="8.3" data-track-index="6">
+        <div id="bLab" class="big abs late" style="left:140px;top:384px;font-size:100px">Seja <span class="vl">um</span></div>
+        <div id="bSub" class="abs late" style="left:140px;top:498px;width:800px;height:9px;border-radius:5px;background:var(--marca-primaria);transform-origin:0 50%"></div>
+        <div class="pill aP late" style="left:0;top:0">Produto</div>
+        <div class="pill aP late" style="left:0;top:0">Serviço</div>
+        <div class="pill aP late" style="left:0;top:0">Processo</div>
+        <div id="bCard" class="card late" style="left:140px;top:380px;width:800px;height:500px;padding:46px 56px">
+          <div class="lab">O resultado</div>
+          <div class="big" style="font-size:100px;margin-top:34px;color: var(--marca-texto)"><span class="wd bw late">Mais</span> <span class="wd bw late vd">valor</span><br><span class="wd bw late vd">agregado</span></div>
+        </div>
+        <div id="bS2" class="pill late" style="left:540px;top:922px">Nova versão</div>
+      </div>
+
+      <!-- C · P3 conteúdo em cima (lista y 600–882, chips 900–1080), rosto em círculo de 720 px centrado na base -->
+      <div class="scene clip" id="sC" data-start="15.6" data-duration="8.8" data-track-index="6">
+        <div id="cT" class="big abs late vl" style="left:140px;top:384px;font-size:100px">Tecnologia</div>
+        <div class="big abs" style="left:140px;top:498px;font-size:64px;white-space:nowrap;font-weight:600"><span class="wd cw late">é</span> <span class="wd cw late">um</span> <span class="wd cw late">conjunto</span> <span class="wd cw late">de</span></div>
+        <!-- card-lista: entra JUNTO com o 1º item (nunca vazio); em "aplicados" vira roxo = a definição em uso -->
+        <div id="cList" class="card late" style="left:140px;top:600px;width:800px;height:100px;color: var(--marca-texto)">
+          <div class="chk cI late" style="left:44px;top:14px"><i></i>Ferramentas</div>
+          <div class="chk cI late" style="left:44px;top:102px"><i></i>Técnicas</div>
+          <div class="chk cI late" style="left:44px;top:190px"><i></i>Métodos</div>
+        </div>
+        <div class="chip cP late" style="left:140px;top:900px">→ Resolver problemas</div>
+        <div class="chip cP late" style="left:140px;top:994px">→ Facilitar o dia a dia</div>
+      </div>
+
+      <!-- D · P2: relação no conteúdo, título na faixa de título, rosto em cartão embaixo -->
+      <div class="scene clip" id="tunel" data-start="24.1" data-duration="5.7" data-track-index="2">
+        <svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920"><g fill="none" stroke="var(--marca-primaria)" stroke-width="6">
+          <circle class="tr" cx="540" cy="680" r="250"/><circle class="tr" cx="540" cy="680" r="320"/></g></svg>
+      </div>
+      <div class="scene clip" id="sD" data-start="24.1" data-duration="5.7" data-track-index="6">
+        <div id="dLab" class="lab cl abs late" style="left:140px;top:390px">A relação</div>
+        <svg class="abs" style="left:0;top:0" width="1080" height="1920" viewBox="0 0 1080 1920">
+          <circle id="dOrb" cx="540" cy="680" r="180" fill="none" stroke="var(--marca-clara)" stroke-width="4" stroke-dasharray="10 14" opacity="0"/>
+          <circle id="dDisk" cx="540" cy="680" r="180" fill="rgb(var(--marca-primaria-rgb) / .55)" opacity="0"/>
+          <circle id="dRing" cx="540" cy="680" r="180" fill="none" stroke="var(--marca-clara)" stroke-width="7" opacity="0" transform="rotate(-90 540 680)"/></svg>
+        <div id="dInov" class="node late" style="left:540px;top:680px;font-size:64px">Inovação</div>
+        <div id="dTec" class="node late" style="left:540px;top:500px;font-size:44px;padding:12px 32px 16px">Tecnologia</div>
+        <div id="dT" class="big abs late" style="left:140px;top:890px;font-size:96px">Não<br><span class="vl">necessariamente.</span></div>
+      </div>
+
+      <!-- E · P1 rosto grande; título em 3 linhas na faixa de conteúdo -->
+      <div class="scene clip" id="sE" data-start="29.55" data-duration="6.05" data-track-index="6">
+        <div id="eLab" class="lab cl abs late" style="left:140px;top:390px">Na prática</div>
+        <div class="big abs" style="left:140px;top:476px;font-size:96px;line-height:1.04">
+          <div><span class="wd ew late">Inovar</span> <span class="wd ew late">é</span></div>
+          <div><span class="wd ew late vl">facilitar</span></div>
+          <div><span class="wd ew late">o que já existia</span></div>
+        </div>
+      </div>
+
+      <!-- rosto (um vídeo só, três planos) -->
+      <video id="cam" class="clip cam" src="assets/cam.mp4" data-start="0" data-duration="35.6" data-track-index="10" muted playsinline></video>
+
+      <!-- gancho: legível desde o 1º quadro, por cima do rosto ampliado -->
+      <div class="scene clip" id="gancho" data-start="0" data-duration="7.9" data-track-index="12" style="pointer-events:none">
+        <div id="gLab" class="abs" style="left:140px;top:384px;background: var(--marca-fundo-video);color:#fff;border-radius:80px;font-weight:700;font-size:50px;padding:16px 40px 20px;box-shadow:inset 0 0 0 4px var(--marca-primaria),0 18px 40px rgba(0,0,0,.6);white-space:nowrap">Inovação <span style="color:var(--marca-clara)">×</span> tecnologia</div>
+      </div>
+
+      <!-- cartão final -->
+      <div class="scene clip" id="fim" data-start="35.6" data-duration="4.6" data-track-index="40">
+        <div id="fGlow"></div>
+        <div id="lgWrap"><img id="lgDim" src="assets/logo-escuro.svg" alt="" /><img id="lgLit" src="assets/logo-escuro.svg" alt="Logo" /></div>
+        <div id="cta" style="margin-top:60px;background: var(--marca-fundo-video);border-radius:90px;padding:30px 80px 36px;font-size:70px;font-weight:700;box-shadow:inset 0 0 0 6px var(--marca-primaria)">Saiba mais</div>
+        <div id="tagline" style="margin-top:46px;font-size:56px;font-weight:600">Sua frase de assinatura</div>
+        <div id="url" style="margin-top:30px;font-size:52px;font-weight:600;color:var(--marca-clara);line-height:1.2">exemplo.com<br>@exemplo</div>
+        <div id="beams" data-layout-allow-overflow><div id="bS" class="beam"></div><div id="bW" class="beam"></div><div id="bB" class="beam"></div><div id="bV" class="beam"></div><div id="bC" class="beam"></div></div>
+      </div>
+      <div class="scene clip" id="fx" data-start="0" data-duration="40.2" data-track-index="41" style="pointer-events:none"><div id="grain"></div></div>
+    </div>
+    <script>
+      // cor da marca lida das variáveis CSS (GSAP, canvas e atributos não resolvem var() em strings): CV("--marca-clara")
+      window.CV = window.CV || ((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const Q = (s) => gsap.utils.toArray(s);
+      const IR = { immediateRender: false };
+      const F = 35.6, FD = 4.6;
+      tl.set(["#fLisE", "#fLisD"], { opacity: 0 }, 0);
+      tl.set("#lgLit", { "--mx": "-20%", "--trail": 0 }, 0);
+      tl.set(["#dInov", "#dTec", "#bS2"], { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#bS2", { yPercent: 0 }, 0);
+      tl.to("#mesh", { x: 40, y: -60, scale: 1.08, duration: F, ease: "sine.inOut" }, 0);
+      tl.to("#grain", { x: -110, y: -90, duration: 40.2, ease: "steps(320)" }, 0);
+
+      // ---------- PLANOS do rosto (x, y, escala do vídeo 650×864) — a grade do vertical ----------
+      const PLANO = {
+        P1:  [150, 660, 1.2],    // rosto grande (780×1037, y 660–1697): o rosto ocupa o terço de baixo
+        P2:  [286, 1040, .78],   // rosto em cartão (507×674), y 1040–1714: ocupa o terço de baixo
+        P3:  [180, 1061, 1.108], // círculo de 720 px centrado na base (x 180–900, y 1180–1900): preenche o terço de baixo por construção
+        P2d: [260, 1100, .86],   // P2 mais baixo quando a faixa de título tem 2 linhas de 96 px (y 890–1086); vai a 1774
+        P1b: [199, 800, 1.05],   // rosto grande abaixo de um título de 3 linhas (683×907, y 800–1707)
+      };
+      const at = (k) => ({ x: PLANO[k][0], y: PLANO[k][1], scale: PLANO[k][2] });
+      // FORMA do rosto: uma variável CSS só (--k: 0 = cartão 3:4 de cantos 30 px · 1 = círculo); o clip-path do .cam é
+      // calculado dela (mesmo centro; vídeo em escala uniforme, object-fit: cover). Interpolar a string do clip-path
+      // ("inset(107px … round 325px)" → "inset(0px … round 30px)") gerou um retângulo achatado no meio da troca (crítica v2, 24,5 s).
+      // Variável CSS e não onUpdate: o seek do render pode suprimir callbacks.
+      const forma = (k, t, d = .3) => tl.to("#cam", { "--k": k, duration: d, ease: "power2.inOut" }, t);
+      tl.set("#cam", { "--k": 0 }, 0);
+      // abertura: rosto de perto (2,6×) abre até o P1 em 0,9 s
+      tl.fromTo("#cam", { x: 540 - 325 * 2.6, y: 960 - 380 * 2.6, scale: 2.6 }, { ...at("P1"), duration: .9, ease: "power3.inOut" }, 0);
+      tl.to("#cam", { ...at("P2"), duration: .55, ease: "power3.inOut" }, 7.55);
+      forma(1, 15.2, .25);                                                                     // vira círculo parado
+      tl.to("#cam", { ...at("P3"), duration: .5, ease: "power3.inOut" }, 15.42);                  // e só então muda de lugar
+      tl.to("#cam", { ...at("P2d"), duration: .45, ease: "power3.inOut" }, 23.95);                // move ainda em círculo
+      forma(0, 24.35, .35);                                                                    // abre em cartão no mesmo centro
+      tl.to("#cam", { x: 228, y: 1060, scale: .96, duration: .2, ease: "power4.out" }, 25.5);   // empurrão em "pode vir"
+      tl.to("#cam", { ...at("P2d"), duration: .5, ease: "power3.inOut" }, 27.85);
+      tl.to("#cam", { ...at("P1b"), duration: .55, ease: "power3.inOut" }, 29.4);
+      tl.to("#cam", { x: 163, y: 800, scale: 1.16, duration: .16, ease: "power4.out" }, 32.94);   // empurrão curto em "através de" (ritmo: movimento suave não conta como evento)
+      tl.fromTo("#cam", { rotation: -.4 }, { rotation: .4, duration: 6, ease: "sine.inOut", yoyo: true, repeat: 5, ...IR }, 0.01);
+
+      const palavra = (el, t) => tl.fromTo(el, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out", ...IR }, t);
+      const rotulo = (el, t) => tl.fromTo(el, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .35, ease: "power3.out", ...IR }, t);
+
+      // ---------- A · gancho e título (a palavra manda) ----------
+      tl.fromTo("#gLab", { y: 14 }, { y: 0, duration: 1.2, ease: "power2.out", ...IR }, 0);
+      Q(".aw").forEach((el, i) => palavra(el, [2.12, 3.28, 3.74][i]));
+      tl.to("#aT1", { opacity: 0, y: -30, duration: .22, ease: "power2.in" }, 4.3);
+      tl.fromTo("#aT2", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out", ...IR }, 4.54);
+      tl.fromTo("#aSub", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: .6, ease: "expo.out", ...IR }, 6.12);
+
+      // ---------- B · pills → cartão → estado ----------
+      const pX = [340, 640, 430], pY = [580, 700, 820], pR = [-6, 5, -3];
+      Q(".aP").forEach((el, i) => {
+        tl.set(el, { xPercent: -50, yPercent: -50 }, 0);
+        tl.fromTo(el, { x: 1400, y: pY[i] + 30, rotation: pR[i] * 3, opacity: 1 }, { x: pX[i], y: pY[i], rotation: pR[i], duration: .45, ease: "back.out(1.6)", ...IR }, [8.40, 8.98, 9.50][i]);
+        tl.to(el, { y: "-=10", duration: 1.0, yoyo: true, repeat: 1, ease: "sine.inOut" }, [9.0, 9.5, 10.0][i]);
+      });
+      tl.fromTo("#bLab", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", ...IR }, 7.72);   // abre a cena NA palavra ("seja")
+      tl.fromTo("#bSub", { opacity: 1, scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: "power2.out", ...IR }, 7.98);   // trilho onde as pills vão pousar (conteúdo sem texto ≤ 0,3 s depois do título)
+      tl.fromTo("#bCard", { opacity: 1, x: 900, rotation: 4 }, { x: 0, rotation: 0, duration: .45, ease: "power3.out", ...IR }, 11.62);   // entra com "Mais" (11,80): nunca vazio
+      Q(".bw").forEach((el, i) => palavra(el, [11.80, 12.02, 12.32][i]));
+      tl.fromTo("#bS2", { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .38, ease: "back.out(1.6)", ...IR }, 13.58);
+      tl.to("#bCard", { y: -8, duration: 3.2, ease: "sine.inOut" }, 12.0);
+
+      // ---------- C · lista em tela cheia ----------
+      tl.fromTo("#cT", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", ...IR }, 15.70);   // abre a cena NA palavra
+      Q(".cw").forEach((el, i) => palavra(el, [16.06, 16.46, 16.58, 17.04][i]));
+      Q(".cI").forEach((el, i) => tl.fromTo(el, { opacity: 0, x: -220 }, { opacity: 1, x: 0, duration: .4, ease: "back.out(1.4)", ...IR }, [17.24, 18.16, 18.64][i]));
+      tl.fromTo("#cList", { opacity: 1, x: -900 }, { x: 0, duration: .45, ease: "power3.out", ...IR }, 17.1);
+      tl.to("#cList", { height: 190, duration: .3, ease: "power3.out" }, 18.1); tl.to("#cList", { height: 282, duration: .3, ease: "power3.out" }, 18.58);
+      tl.to("#cList", { backgroundColor: CV("--marca-primaria"), color: "#fff", duration: .3, ease: "power2.out" }, 19.62);
+      Q(".cI i").forEach((el, i) => tl.to(el, { backgroundColor: "#fff", borderColor: "#fff", scale: 1.15, duration: .25, ease: "back.out(2)" }, 19.7 + i * .12));
+      tl.to("#cam", { scale: 1.17, x: 160, y: 1030, duration: .45, ease: "power3.inOut" }, 19.6);   // o círculo se aproxima em "aplicados"
+      tl.to("#cam", { ...at("P3"), duration: .5, ease: "power3.inOut" }, 20.9);
+      tl.to("#cList", { scale: .92, opacity: .88, transformOrigin: "0% 0%", duration: .18, ease: "power4.out" }, 21.3);   // a lista recua: a finalidade vem para a frente
+      Q(".cP").forEach((el, i) => tl.fromTo(el, { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: .4, ease: "back.out(1.4)", ...IR }, [21.40, 22.88][i]));
+
+      // ---------- D · relação ----------
+      Q(".tr").forEach((el, i) => tl.fromTo(el, { scale: .7, opacity: 0, transformOrigin: "540px 680px" }, { scale: 1.08, opacity: .35 - i * .12, duration: 3.9, ease: "power1.out", ...IR }, 24.25 + i * .1));   // anéis desde a 1ª palavra: o topo não fica vazio
+      Q(".tr").forEach((el) => tl.to(el, { opacity: 0, duration: .3 }, 28.2));
+      rotulo("#dLab", 24.22);
+      tl.fromTo("#dOrb", { opacity: 0, scale: .6, transformOrigin: "540px 680px" }, { opacity: .45, scale: 1, duration: .4, ease: "power3.out", ...IR }, 24.4);   // 1º conteúdo ≤ 0,3 s depois do rótulo
+      tl.to("#dOrb", { opacity: 0, duration: .3 }, 26.22);
+      tl.fromTo("#dInov", { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .4, ease: "back.out(1.7)", ...IR }, 24.94);
+      const RL = 2 * Math.PI * 180;
+      tl.set("#dRing", { attr: { "stroke-dasharray": RL, "stroke-dashoffset": RL }, opacity: 1 }, 24.1);
+      tl.to("#dRing", { attr: { "stroke-dashoffset": 0 }, duration: .7, ease: "power2.inOut" }, 26.22);
+      tl.fromTo("#dDisk", { opacity: 0, scale: .2, transformOrigin: "540px 680px" }, { opacity: 1, scale: 1, duration: .5, ease: "power3.out", ...IR }, 26.5);   // a tecnologia "abraça" a inovação
+      tl.to("#dDisk", { opacity: 0, scale: .85, duration: .3, ease: "power2.in" }, 28.24);   // "não necessariamente": o abraço se desfaz
+      tl.fromTo("#dTec", { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .4, ease: "back.out(1.7)", ...IR }, 27.0);
+      tl.set("#dRing", { attr: { "stroke-dasharray": "24 18", "stroke-dashoffset": 0 } }, 28.24);
+      tl.to("#dRing", { opacity: .55, duration: .3 }, 28.24);
+      tl.to("#dTec", { opacity: .5, duration: .3 }, 28.24);
+      tl.fromTo("#dT", { opacity: 0, y: 24, scale: 1.06 }, { opacity: 1, y: 0, scale: 1, duration: .22, ease: "expo.out", transformOrigin: "0% 50%", ...IR }, 28.48);
+
+      // ---------- E · na prática ----------
+      rotulo("#eLab", 29.6);
+      Q(".ew").forEach((el, i) => palavra(el, [29.7, 29.85, 31.67, 34.62][i]));
+
+      // ---------- faixa de borda (ancorada, uma por cena) e logo no canto oposto ----------
+      const faixa = (sel, t0, t1, lado) => { const dx = lado === "e" ? -130 : 130;
+        tl.fromTo(sel, { x: dx, opacity: 1 }, { x: 0, duration: .45, ease: "power3.out", ...IR }, t0);
+        tl.to(sel, { x: dx, duration: .3, ease: "power2.in" }, t1 - .3); tl.set(sel, { opacity: 0 }, t1); };
+      faixa("#fLisE", .9, 7.6, "e"); faixa("#fLisD", 7.5, 15.6, "d"); faixa("#fLisE", 15.5, 24.1, "e");   // a seguinte entra 0,1 s antes de a anterior sair: sem quadro sem faixa
+      faixa("#fLisD", 24.0, 29.55, "d"); faixa("#fLisE", 29.45, F, "e");
+      const LD = 722, LE = 140;
+      const logoEm = (x, t) => tl.to("#logoHud", { x, duration: .45, ease: "power3.inOut" }, t);
+      tl.set("#logoHud", { x: LD, opacity: 0 }, 0); tl.fromTo("#logoHud", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out", ...IR }, .95);
+      logoEm(LE, 7.45); logoEm(LD, 15.3); logoEm(LE, 24.0); logoEm(LD, 29.4);
+
+      // ---------- saídas: nada some cortado ----------
+      const sai = (sel, t, v = {}, d = .28) => tl.to(sel, { opacity: 0, duration: d, ease: "power2.in", ...v }, t - d - .04);
+      const sai0 = (sel, t0, v = {}, d = .25) => tl.to(sel, { opacity: 0, duration: d, ease: "power2.in", ...v }, t0);   // saída que termina DEPOIS da entrada seguinte começar
+      sai0(["#aT2", "#aSub"], 7.42, { x: -90 }, .22); sai0("#gLab", 7.38, { x: -60 }, .22);   // < 30 % antes de "Seja um" (7,72); saem para o lado
+      sai(".aP", 11.66, { x: "-=520", stagger: .03 }); sai("#bLab", 11.66, { x: -40 }); sai("#bSub", 11.66, { scaleX: 0 });
+      sai0("#bCard", 15.3, { scale: .86, y: -60, filter: "blur(8px)" }, .25);   // empurrão com desfoque (variar as transições)
+      sai0("#bS2", 15.25, { y: 60 }, .22);   // fora antes de "Tecnologia" (15,70) — uma instrução por linha: "//" engole o resto da linha (bug do v3)
+      sai0("#cT, #sC .cw, #cList, .cP", 23.85, { y: -70, stagger: .015 }, .25);   // sobe pela máscara do topo   // fora antes de "A relação" (24,22)
+      sai0("#dLab, #dT", 29.5, { y: -40 }); sai0("#dInov, #dTec", 29.5, { scale: .6 }); sai0("#dRing, #dDisk", 29.5, { scale: 1.2, transformOrigin: "540px 680px" }); sai0(".tr", 29.5, { scale: 1.3 });
+      sai("#eLab, #sE .ew", F, { y: -40 }); sai("#cam", F, { scale: .7, y: "+=120" });
+
+      // ---------- cartão final ----------
+      tl.fromTo("#beams .beam", { x: -700 }, { x: 2600, duration: 1.5, ease: "power2.inOut", stagger: .035, ...IR }, F);
+      tl.fromTo("#bS", { x: -900 }, { x: 1700, duration: FD - 1.3, ease: "power1.inOut", ...IR }, F + 1.3);
+      tl.fromTo("#lgLit", { "--mx": "-20%" }, { "--mx": "125%", duration: 1.15, ease: "power2.inOut", ...IR }, F + .32);
+      tl.fromTo("#lgLit", { "--trail": 0 }, { "--trail": .45, duration: .6, ease: "none", ...IR }, F + .4);
+      tl.to("#lgLit", { "--trail": 1, duration: .45, ease: "power2.out" }, F + 1.15);
+      tl.fromTo("#lgWrap", { scale: .96 }, { scale: 1, duration: FD, ease: "power2.out", ...IR }, F);
+      tl.fromTo("#fGlow", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out", ...IR }, F + 1.1);
+      tl.to("#fGlow", { scale: 1.06, duration: FD - 2.1, ease: "sine.inOut" }, F + 2.1);
+      tl.fromTo("#tagline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out", ...IR }, F + 1.3);
+      tl.fromTo("#cta", { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: "back.out(1.6)", ...IR }, F + 1.0);
+      tl.fromTo("#url", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out", ...IR }, F + 1.6);
+      tl.to("#cta", { scale: 1.04, duration: .45, yoyo: true, repeat: 3, ease: "sine.inOut" }, F + 2.0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

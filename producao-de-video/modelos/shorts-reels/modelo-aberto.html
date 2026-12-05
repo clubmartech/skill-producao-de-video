@@ -1,0 +1,409 @@
+<!doctype html>
+<!-- Layout "aberto" do shorts-reels (perfil de marca pessoal): câmera em tela cheia, sem cartão em volta
+     do rosto; legenda em chip; bloco de título; componentes (anotação, índice de temas, HUD que trava no rosto, texto atrás
+     do sujeito com recorte real). Mesmo plano, cortes, mix e dados do modelo.html; escolhido por identidade.layout = "aberto".
+     Determinístico: só tweens da timeline GSAP, nada de rAF/timer/Math.random. -->
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+/*MARCA:BEGIN*/
+/* gerado por scripts/aplicar_marca.py a partir do marca.json de Empresa Exemplo */
+:root{
+  --marca-primaria: #2563EB;
+  --marca-primaria-rgb: 37,99,235;
+  --marca-clara: #628FF1;
+  --marca-clara-rgb: 98,143,241;
+  --marca-media: #2157CF;
+  --marca-escura: #143681;
+  --marca-escura-rgb: 20,54,129;
+  --marca-suave: #EEF3FD;
+  --marca-suave-2: #CFDDFB;
+  --marca-secundaria: #0F172A;
+  --marca-destaque: #F59E0B;
+  --marca-destaque-rgb: 245,158,11;
+  --marca-fundo: #FFFFFF;
+  --marca-fundo-rgb: 255,255,255;
+  --marca-texto: #111827;
+  --marca-texto-rgb: 17,24,39;
+  --marca-fundo-video: #0F172A;
+  --marca-fundo-video-rgb: 15,23,42;
+  --marca-fundo-video-2: #222A3B;
+  --marca-alerta: #E5484D;
+  --marca-apoio-1: #5A25EB;
+  --marca-apoio-1-rgb: 90,37,235;
+  --marca-apoio-2: #EB25B5;
+  --marca-apoio-2-rgb: 235,37,181;
+  --marca-apoio-3: #EB5A25;
+  --marca-apoio-3-rgb: 235,90,37;
+  --marca-apoio-4: #D7EB25;
+  --marca-apoio-4-rgb: 215,235,37;
+  --marca-apoio-5: #25EB3A;
+  --marca-apoio-5-rgb: 37,235,58;
+  --marca-apoio-6: #25E7EB;
+  --marca-apoio-6-rgb: 37,231,235;
+  --fonte-titulo: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+/*MARCA:END*/
+      @font-face { font-family: "__FONTE__"; src: url("assets/__FONTEARQ__") format("__FONTEFMT__"); font-weight: 100 900; }
+      @font-face { font-family: "__FONTEMARCA__"; src: url("assets/__FONTEMARCAARQ__") format("__FONTEMARCAFMT__"); font-weight: 100 900; font-style: normal; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--marca-texto); font-family: "__FONTE__", sans-serif; color: var(--marca-fundo); }
+      #root { position: relative; width: 1080px; height: 1920px; background: var(--marca-texto); overflow: hidden; }
+      .scene { position: absolute; inset: 0; }
+      #rosto, #sujeito { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 36%; }
+      #atras { position: absolute; left: 0; right: 0; top: __ATRASTOP__px; text-align: center; font-family: "__FONTE__", sans-serif; font-weight: 800;
+        font-size: 210px; letter-spacing: -.05em; line-height: .9; color: var(--marca-fundo); opacity: 0; text-transform: uppercase; }
+      .sombraT { position: absolute; left: 0; right: 0; top: 0; height: 420px; background: linear-gradient(180deg, rgb(var(--marca-texto-rgb) / .6), rgb(var(--marca-texto-rgb) / 0)); }
+      .sombraB { position: absolute; left: 0; right: 0; bottom: 0; height: 820px; background: linear-gradient(0deg, rgb(var(--marca-texto-rgb) / .78), rgb(var(--marca-texto-rgb) / 0)); }
+      #barra { position: absolute; left: 0; top: 0; height: 8px; width: 1080px; background: __COR__; transform-origin: 0 50%; transform: scaleX(0); }
+      #marca { position: absolute; right: 136px; top: 120px; font-family: "__FONTEMARCA__", serif; font-size: 50px; font-weight: 600; letter-spacing: -.03em; }
+      /* bloco de título: linha forte + linha em serifa itálica (tipografia própria, sem a paleta da referência) */
+      .e-aberto #titulo { position: absolute; left: 90px; top: 240px; max-width: 840px; background: var(--marca-texto); border-radius: 8px; padding: 22px 34px 28px;
+        clip-path: inset(0% 100% 0% 0%); box-shadow: 0 24px 70px rgba(0,0,0,.45); }
+      #tit1 { display: block; font-weight: 800; font-size: 78px; line-height: 1.02; letter-spacing: -.035em; }
+      #tit2 { display: block; margin-top: 4px; font-family: "__FONTEMARCA__", serif; font-style: italic; font-weight: 500; font-size: 74px;
+        line-height: 1.05; color: var(--marca-clara); opacity: 0; }
+      /* legenda em chip, na altura do peito */
+      /* .cap é o próprio chip (o montador gera <div class="cap"> com as palavras) */
+      .cap { position: absolute; left: 50%; top: 1430px; transform: translateX(-50%); width: max-content; max-width: 900px; text-align: center; opacity: 0;
+        background: rgb(var(--marca-texto-rgb) / .92); border-radius: 18px; padding: 14px 32px 20px; font-size: 62px; font-weight: 700; line-height: __CAPLH__;
+        letter-spacing: -.02em; box-shadow: 0 16px 50px rgba(0,0,0,.45); }
+      .w { display: inline-block; opacity: 0; }
+      .w.hl { font-family: "__FONTEMARCA__", serif; font-style: italic; font-weight: 600; color: var(--marca-clara); }
+      /* anotação: cartão claro com a assinatura de quem fala (é a fala dele, não engajamento simulado) */
+      .nota { position: absolute; left: 110px; width: 780px; top: 420px; background: var(--marca-fundo); color: var(--marca-texto); border-radius: 30px; padding: 30px 38px 36px;
+        box-shadow: 0 30px 80px rgba(0,0,0,.45); opacity: 0; transform-origin: 20% 0%; }
+      .nota .cab { display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 700; }
+      .nota .av { width: 64px; height: 64px; border-radius: 50%; background: var(--marca-texto); color: var(--marca-fundo); font-family: "__FONTEMARCA__", serif; font-size: 34px;
+        display: flex; align-items: center; justify-content: center; }
+      .nota .av b { color: __COR__; }
+      .nota .rot { margin-left: auto; font-size: 24px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #6B6577; }
+      .nota .txt { margin-top: 18px; font-size: 56px; font-weight: 800; line-height: 1.05; letter-spacing: -.03em; }
+      /* índice de temas: o item dito acende (componente de interface com tokens próprios) */
+      #indice { position: absolute; left: 640px; width: 290px; top: 240px; background: rgb(var(--marca-texto-rgb) / .8); border: 2px solid rgb(var(--marca-fundo-rgb) / .16);
+        border-radius: 24px; padding: 22px 18px 18px; opacity: 0; }
+      #indice .h { font-size: 22px; font-weight: 700; letter-spacing: .2em; color: #9C96A8; padding: 0 12px 12px; }
+      #indice .it { font-size: 36px; font-weight: 700; padding: 10px 14px 12px; border-radius: 14px; color: rgb(var(--marca-fundo-rgb) / .55); }
+      /* HUD que trava no rosto no gancho */
+      #hud { position: absolute; opacity: 0; }
+      #hud i { position: absolute; width: 56px; height: 56px; border-color: var(--marca-fundo); border-style: solid; border-width: 0; }
+      #hud .a { left: 0; top: 0; border-left-width: 6px; border-top-width: 6px; } #hud .b { right: 0; top: 0; border-right-width: 6px; border-top-width: 6px; }
+      #hud .c { left: 0; bottom: 0; border-left-width: 6px; border-bottom-width: 6px; } #hud .d { right: 0; bottom: 0; border-right-width: 6px; border-bottom-width: 6px; }
+      #hud span { position: absolute; left: 0; top: -58px; background: __COR__; color: #fff; font-size: 26px; font-weight: 700; letter-spacing: .14em; padding: 6px 14px 8px; border-radius: 8px; white-space: nowrap; }
+      #painelBox { position: absolute; left: 60px; top: 260px; width: 960px; height: __PALTA__px; border-radius: 26px; overflow: hidden; box-shadow: 0 30px 90px rgba(0,0,0,.55); opacity: 0; }
+      #painel { position: absolute; left: 60px; top: 260px; width: 960px; height: __PALTA__px; border-radius: 26px; }
+      .marca { position: absolute; border: 5px solid; border-radius: 18px; opacity: 0; }
+      #flash { position: absolute; inset: 0; background: var(--marca-fundo); opacity: 0; }
+      /* CTA aberto: último quadro desfocado ao fundo, marca tipográfica, texto, botão e linha final */
+      #fim { position: absolute; inset: -40px; background: url("assets/fim.jpg") center/cover; filter: blur(22px) brightness(.42) saturate(1.1); }
+      #ctaMarca { position: absolute; left: 130px; width: 820px; top: 470px; text-align: center; font-family: "__FONTEMARCA__", serif; font-size: 190px; font-weight: 600;
+        letter-spacing: -.04em; line-height: 1; white-space: nowrap; clip-path: inset(0% 100% 0% 0%); }
+      #ctaMarca .ponto { display: inline-block; }
+      #ctaLinha { position: absolute; left: 130px; top: 760px; width: 820px; height: 8px; background: __COR__; transform-origin: 0 50%; transform: scaleX(0); }
+      #ctaTxt { position: absolute; left: 130px; width: 820px; top: 815px; text-align: center; font-size: 62px; font-weight: 700; line-height: 1.08; opacity: 0; }
+      #ctaBtnW { position: absolute; left: 130px; width: 820px; top: 1000px; text-align: center; }
+      #ctaBtn { display: inline-block; background: var(--marca-fundo); color: var(--marca-texto); border-radius: 90px; padding: 26px 64px 30px; font-size: 50px; font-weight: 800; opacity: 0; }
+      #ctaUser { position: absolute; left: 130px; width: 820px; top: 1150px; text-align: center; font-size: 44px; font-weight: 600; opacity: 0; }
+
+      /* ===== estilos (identidade.estilo): aberto · demo · cinetico · duelo · bastidor — mesma câmera, recorte, legenda e CTA ===== */
+      #grade, #grao, #calor { position: absolute; inset: 0; display: none; pointer-events: none; }
+      /* demo — Demo Tech-Noir: barra de prompt digitando, cartão de saída, contador de passos, grade de HUD no gancho */
+      .e-demo #grade { display: block; opacity: 0; background-image: linear-gradient(rgb(var(--marca-fundo-rgb) / .09) 2px, transparent 2px), linear-gradient(90deg, rgb(var(--marca-fundo-rgb) / .09) 2px, transparent 2px);
+        background-size: 72px 72px; -webkit-mask-image: radial-gradient(60% 45% at 50% 45%, #000 30%, transparent 75%); }
+      .prompt { position: absolute; left: 80px; width: 920px; top: 250px; min-height: 132px; border-radius: 48px; background: rgb(var(--marca-texto-rgb) / .88); border: 2px solid rgb(var(--marca-fundo-rgb) / .22);
+        display: flex; align-items: center; gap: 22px; padding: 20px 22px 20px 40px; box-shadow: 0 24px 70px rgba(0,0,0,.5); opacity: 0; }
+      .prompt .ic { font-size: 46px; color: var(--marca-clara); }
+      .prompt #ptxt { font-size: 46px; font-weight: 700; line-height: 1.15; max-width: 640px; min-height: 53px; }
+      .prompt #caret { width: 5px; height: 56px; background: var(--marca-fundo); display: inline-block; }
+      .prompt .env { margin-left: auto; width: 88px; height: 88px; border-radius: 50%; background: __COR__; color: #fff; font-size: 48px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; }
+      .saida { position: absolute; left: 80px; width: 920px; top: 400px; border-radius: 26px; background: rgba(14,13,18,.92); border: 2px solid rgba(185,174,255,.35);
+        padding: 26px 34px 34px; box-shadow: 0 30px 80px rgba(0,0,0,.5); opacity: 0; }
+      .saida .cab { font-family: Menlo, "SF Mono", monospace; font-size: 26px; letter-spacing: .08em; color: var(--marca-clara); }
+      .saida .cab b { color: #6BE3A8; }
+      .saida .txt { margin-top: 14px; font-family: Menlo, "SF Mono", monospace; font-size: 50px; font-weight: 700; line-height: 1.15; min-height: 58px; }
+      #passos .ps { position: absolute; left: 80px; top: 250px; background: rgb(var(--marca-texto-rgb) / .9); border-radius: 22px; padding: 18px 30px 22px; opacity: 0;
+        border-left: 10px solid __COR__; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+      #passos .ps b { display: block; font-family: Menlo, "SF Mono", monospace; font-size: 24px; letter-spacing: .16em; color: var(--marca-clara); margin-bottom: 6px; }
+      #passos .ps span { font-size: 54px; font-weight: 800; letter-spacing: -.02em; }
+      .e-demo .cap { border-left: 10px solid __COR__; border-radius: 14px; }
+      /* cinetico — Editorial cinético: manchete gigante por máscara, palavra que bate sobre bloco roxo, temas que caem com gravidade */
+      .gig { position: absolute; left: 70px; right: 70px; top: 220px; }
+      .gig .l { overflow: hidden; line-height: .98; padding-bottom: 6px; }
+      .gig .l span { display: inline-block; font-weight: 800; font-size: 118px; letter-spacing: -.055em; text-transform: uppercase;
+        text-shadow: 0 10px 40px rgba(0,0,0,.45); }
+      .gig .l.it span { font-family: "__FONTEMARCA__", serif; font-style: italic; font-weight: 500; text-transform: none; letter-spacing: -.03em; color: #fff; font-size: 104px;
+        background: __COR__; padding: 0 26px 10px; border-radius: 8px; }
+      .slam { position: absolute; left: 50px; width: 980px; top: 330px; height: 230px; opacity: 0; }
+      .slam .slab { position: absolute; inset: 0; background: __COR__; transform-origin: 0 50%; transform: scaleX(0); border-radius: 10px; }
+      .slam .tx { position: absolute; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+      .slam .tx span { display: inline-block; font-weight: 800; font-size: 104px; letter-spacing: -.05em; text-transform: uppercase; color: #fff;
+        white-space: nowrap; }
+      #queda .dp { position: absolute; left: 80px; background: var(--marca-fundo); color: var(--marca-texto); border-radius: 80px; padding: 14px 40px 20px; font-size: 52px; font-weight: 800; opacity: 0; }
+      .e-cinetico .cap { background: none; box-shadow: none; top: 1380px; font-size: 86px; font-weight: 800; text-transform: uppercase; letter-spacing: -.035em;
+        -webkit-text-stroke: 3px var(--marca-texto); paint-order: stroke fill; text-shadow: 0 12px 34px rgba(0,0,0,.7); }
+      .e-cinetico .w.hl { text-transform: none; -webkit-text-stroke: 0; color: #fff !important; text-decoration: underline 9px __COR__; text-underline-offset: 12px; }  /* sem chip: a cor do destaque vai para o sublinhado, o texto fica branco (contraste) */
+      /* duelo — comparação A × B: dois cartões sobre a cabeça, o dito acende e o outro apaga; veredito com ícone e traço */
+      .duelo { position: absolute; left: 80px; right: 80px; top: 240px; text-align: center; opacity: 0; }
+      .duelo .vs { display: inline-flex; align-items: center; gap: 22px; font-family: "__FONTEMARCA__", serif; font-size: 76px; font-weight: 600; }
+      .duelo .vs b { width: 112px; height: 112px; border-radius: 26px; background: rgb(var(--marca-texto-rgb) / .9); border: 3px solid rgb(var(--marca-fundo-rgb) / .25); display: inline-flex;
+        align-items: center; justify-content: center; font-style: italic; }
+      .duelo .vs b:last-child { border-color: __COR__; }
+      .duelo .vs i { font-style: normal; color: var(--marca-clara); }
+      .duelo .tt { margin: 22px auto 0; display: inline-block; background: rgb(var(--marca-texto-rgb) / .9); border-radius: 18px; padding: 14px 28px 20px; font-size: 54px; font-weight: 800;
+        letter-spacing: -.02em; }
+      #lados .lado { position: absolute; top: 250px; width: 450px; height: 190px; border-radius: 30px; background: rgb(var(--marca-texto-rgb) / .9); border: 4px solid rgb(var(--marca-fundo-rgb) / .2);
+        padding: 22px 30px; opacity: 0; box-shadow: 0 26px 70px rgba(0,0,0,.45); }
+      #lados .lado b { display: block; font-family: "__FONTEMARCA__", serif; font-style: italic; font-size: 64px; line-height: 1; color: var(--marca-clara); }
+      #lados .lado span { display: block; margin-top: 14px; font-size: 52px; font-weight: 800; letter-spacing: -.02em; }
+      .veredito { position: absolute; left: 70px; width: 940px; top: 470px; display: flex; align-items: center; gap: 28px; background: var(--marca-fundo); color: var(--marca-texto);
+        border-radius: 28px; padding: 26px 34px; opacity: 0; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+      .veredito .ic { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--marca-alerta); color: #fff; font-size: 56px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; }
+      .veredito .tx { position: relative; font-size: 58px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+      .veredito .risco { position: absolute; left: 0; right: 0; bottom: -10px; height: 8px; background: var(--marca-alerta); transform-origin: 0 50%; transform: scaleX(0); border-radius: 4px; }
+      .e-duelo .cap { background: var(--marca-fundo); color: var(--marca-texto); }
+      .e-duelo .w.hl { color: #5B43E0; }
+      /* bastidor — natural: grão de filme e calor, relógio no título, nota de voz com onda, etiquetas de papel; punch-in suave */
+      .e-bastidor #grao { display: block; opacity: .13; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+      .e-bastidor #calor { display: block; background: radial-gradient(75% 60% at 50% 42%, rgba(255,176,110,.10), rgb(var(--marca-texto-rgb) / 0) 60%, rgb(var(--marca-texto-rgb) / .45) 100%); }
+      .diario { position: absolute; left: 80px; right: 120px; top: 240px; opacity: 0; }
+      .diario .linha { display: flex; align-items: center; gap: 20px; }
+      .diario svg { width: 92px; height: 92px; }
+      .diario .tag { font-family: Menlo, "SF Mono", monospace; font-size: 26px; letter-spacing: .22em; color: var(--marca-fundo); background: rgb(var(--marca-texto-rgb) / .7); padding: 8px 16px 10px; border-radius: 8px; }
+      .diario .tt { margin-top: 18px; font-family: "__FONTEMARCA__", serif; font-style: italic; font-weight: 500; font-size: 76px; line-height: 1.04; letter-spacing: -.02em;
+        text-shadow: 0 6px 30px rgba(0,0,0,.75); }
+      .audio { position: absolute; left: 90px; width: 900px; top: 420px; opacity: 0; }
+      .audio .bolha { display: flex; align-items: center; gap: 22px; background: rgb(var(--marca-texto-rgb) / .88); border-radius: 70px; padding: 18px 34px 18px 18px; box-shadow: 0 24px 70px rgba(0,0,0,.5); }
+      .audio .pl { flex: none; width: 92px; height: 92px; border-radius: 50%; background: __COR__; color: #fff; font-size: 40px; display: flex; align-items: center; justify-content: center; }
+      .audio .onda { display: flex; align-items: center; gap: 7px; height: 84px; }
+      .audio .onda b { display: block; width: 9px; border-radius: 6px; background: var(--marca-fundo); }
+      .audio .dur { margin-left: auto; font-family: Menlo, "SF Mono", monospace; font-size: 30px; color: var(--marca-clara); }
+      .audio .tx { margin: 18px 0 0 28px; font-family: "__FONTEMARCA__", serif; font-style: italic; font-size: 58px; line-height: 1.05; text-shadow: 0 6px 26px rgba(0,0,0,.8); }
+      #tags .tg { position: absolute; left: 90px; background: var(--marca-fundo); color: var(--marca-texto); font-family: "__FONTEMARCA__", serif; font-style: italic; font-size: 50px; font-weight: 500;
+        padding: 10px 30px 16px; border-radius: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.4); opacity: 0; }
+      .e-bastidor .cap { background: none; box-shadow: none; top: 1470px; font-size: 58px; font-weight: 600; text-shadow: 0 4px 20px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8); }
+      .e-bastidor .w.hl { color: #FFD6A8; }
+    </style>
+  </head>
+  <body class="e-__ESTILO__">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="__TOT__" data-width="1080" data-height="1920">
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="__TOT__" data-track-index="0"></audio>
+      <video id="rosto" class="clip" src="assets/rosto.mp4" data-start="0" data-duration="__D__" data-track-index="1" muted playsinline></video>
+      __ATRASCENA__
+      __SUJEITOVID__
+      __PAINELVID__
+      <div class="scene clip" id="sobre" data-start="0" data-duration="__D__" data-track-index="4" style="pointer-events:none" data-layout-allow-overlap>
+        <div class="sombraT"></div><div class="sombraB"></div><div id="calor"></div><div id="grade"></div><div id="grao"></div>
+        <div id="painelBox">__MARCAS__</div>
+        <div id="marca">__CTAMARCA__</div>
+        <div id="hud"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i>__HUDTXT__</div>
+        __TITULOHTML__
+        __NOTAS__
+        __INDICE__
+        <div id="barra"></div>
+      </div>
+      <div class="scene clip" id="legenda" data-start="0" data-duration="__D__" data-track-index="5" style="pointer-events:none">
+        __CAPS__
+      </div>
+      <div class="scene clip" id="cta" data-start="__D__" data-duration="__CTA__" data-track-index="6" data-layout-allow-overlap>
+        <div id="fim"></div>
+        <div id="ctaMarca">__CTAMARCA__</div>
+        <div id="ctaLinha"></div>
+        <div id="ctaTxt">__CTATXT__</div>
+        <div id="ctaBtnW"><div id="ctaBtn">__CTABTN__</div></div>
+        <div id="ctaUser">__CTAUSER__</div>
+      </div>
+      <div class="scene clip" id="fx" data-start="0" data-duration="__TOT__" data-track-index="9" style="pointer-events:none"><div id="flash"></div></div>
+    </div>
+    <script>
+      // cor da marca lida das variáveis CSS (GSAP não resolve var() em strings): CV("--marca-clara") · CVA("--marca-fundo", .2)
+      window.CV = window.CV || ((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+      window.CVA = window.CVA || ((n, a) => `rgba(${CV(n + "-rgb")}, ${a})`);
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const IR = { immediateRender: false };
+      const D = __D__, X = __DADOS__, CTA_D = __CTA__;
+      const P = X.painel || {}, A = X.aberto || {}, ESTILO = "__ESTILO__";
+      const clamp = (v) => Math.max(0, Math.min(1, v));
+      // pintor único: tudo que muda quadro a quadro (digitação, cursor, onda, grão) é função pura do tempo da timeline
+      const DIG = [], ONDAS = [];
+      const grao = document.getElementById("grao");
+      function pinta(t) {
+        DIG.forEach((d) => { const n = Math.round(clamp((t - d.t0) / d.dur) * d.texto.length); if (d.n !== n) { d.n = n; d.el.textContent = d.texto.slice(0, n); } });
+        const car = document.getElementById("caret"); if (car) car.style.opacity = Math.floor(t * 2.6) % 2 ? 0 : 1;
+        ONDAS.forEach((o) => o.bars.forEach((b, k) => { b.style.transform = "scaleY(" + (0.25 + 0.75 * Math.abs(Math.sin(t * 7.3 + k * 0.62) * Math.sin(t * 2.1 + k * 0.23))).toFixed(3) + ")"; }));
+        if (ESTILO === "bastidor") { const f = Math.floor(t * 24); grao.style.backgroundPosition = ((f * 37) % 240) + "px " + ((f * 53) % 240) + "px"; }
+      }
+      const relogio = { t: 0 };
+      // estado inicial das máscaras do cinético (definido pelo GSAP, não por CSS, para o yPercent não somar com translate)
+      gsap.set(".gig .l span", { yPercent: 110 });
+      gsap.set(".slam .tx span", { yPercent: 120 });
+      // 1º quadro: aproximação curta (dolly out), sem moldura
+      const CAM = A.atras ? ["#rosto", "#sujeito"] : ["#rosto"];   // recorte e fundo sempre com o mesmo enquadramento
+      const PUNCH = { bastidor: 1.03, cinetico: 1.09 }[ESTILO] || 1.06;
+      tl.fromTo(CAM, { scale: ESTILO === "bastidor" ? 1.06 : 1.16 }, { scale: 1, duration: ESTILO === "bastidor" ? 1.4 : .8, ease: "power3.out", ...IR }, 0);
+      // punch-in alternado em cada corte (esconde o pulo)
+      let alt = false;
+      X.cortes.forEach((t) => { alt = !alt; tl.set(CAM, { scale: alt ? PUNCH : 1 }, t); });
+      const fimTit = Math.min(3.8, (X.cartoes[0] ? X.cartoes[0].t : 9), (X.pills[0] ? X.pills[0].t : 9), (A.atras ? A.atras.t : 9), (P.ini !== undefined ? P.ini : 9)) - .1;
+      if (ESTILO === "demo") {  // título digitado numa barra de prompt; a seta "envia" e a barra sobe
+        const pt = document.getElementById("ptxt"), tx = document.getElementById("titulo").dataset.texto;
+        DIG.push({ el: pt, texto: tx, t0: .55, dur: Math.min(1.5, tx.length * .045), n: -1 });
+        tl.fromTo("#titulo", { opacity: 0, y: 40, scale: .96 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: "power3.out", ...IR }, .2);
+        tl.fromTo("#titulo .env", { scale: 1 }, { scale: .86, duration: .12, yoyo: true, repeat: 1, ease: "power2.inOut", ...IR }, Math.min(2.3, .6 + tx.length * .045));
+        tl.fromTo("#grade", { opacity: 0 }, { opacity: 1, duration: .4, ease: "power2.out", ...IR }, .8);
+        tl.to("#grade", { opacity: 0, duration: .5 }, Math.max(2, fimTit - .3));
+        tl.to("#titulo", { opacity: 0, y: -40, duration: .3, ease: "power2.in" }, fimTit - .3);
+      } else if (ESTILO === "cinetico") {  // manchete gigante: cada linha sobe por máscara, em cascata
+        gsap.utils.toArray(".gig .l span").forEach((s, i) => tl.fromTo(s, { yPercent: 110 }, { yPercent: 0, duration: .5, ease: "expo.out", ...IR }, .15 + i * .14));
+        tl.to(".gig .l span", { yPercent: -110, duration: .35, ease: "power3.in", stagger: .05 }, fimTit - .45);
+        tl.set("#titulo", { autoAlpha: 0 }, fimTit + .05);  // saiu pela máscara: some do layout (o check não vê texto escondido "embaixo" de outro)
+      } else if (ESTILO === "duelo") {
+        tl.fromTo("#titulo", { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", ...IR }, .25);
+        tl.fromTo(".duelo .vs b", { scale: 0, rotation: -12 }, { scale: 1, rotation: 0, duration: .45, ease: "back.out(1.8)", stagger: .14, ...IR }, .3);
+        tl.to("#titulo", { opacity: 0, y: -30, duration: .25, ease: "power2.in" }, fimTit - .25);
+      } else if (ESTILO === "bastidor") {  // relógio corre e assenta; título em serifa, sem caixa
+        tl.fromTo("#titulo", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, ease: "power2.out", ...IR }, .3);
+        tl.fromTo("#ponteiro", { rotation: -120, svgOrigin: "50 50" }, { rotation: 220, svgOrigin: "50 50", duration: 1.6, ease: "power2.inOut", ...IR }, .3);
+        tl.to("#titulo", { opacity: 0, y: -16, duration: .4, ease: "power1.in" }, fimTit - .4);
+      } else {  // aberto: bloco de título, a faixa abre por máscara, a linha em serifa sobe
+        tl.fromTo("#titulo", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .45, ease: "power3.out", ...IR }, .3);
+        tl.fromTo("#tit2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .45, ease: "expo.out", ...IR }, .55);
+        tl.to("#titulo", { opacity: 0, y: -24, duration: .25, ease: "power2.in" }, fimTit - .25);
+      }
+      // HUD: os cantos travam no rosto durante o gancho (aberto e demo)
+      if (A.rosto && (ESTILO === "aberto" || ESTILO === "demo")) {
+        const [hx, hy, hw, hh] = A.rosto;
+        tl.set("#hud", { left: hx, top: hy, width: hw, height: hh }, 0);
+        tl.fromTo("#hud", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: .35, ease: "power3.out", ...IR }, .9);
+        tl.to("#hud", { opacity: 0, duration: .25 }, Math.max(1.6, fimTit - .2));
+      }
+      // texto atrás do sujeito (recorte real em sujeito.webm, mesmo enquadramento do rosto)
+      if (A.atras) {
+        tl.fromTo("#atras", { opacity: 0, y: 60, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: "expo.out", ...IR }, A.atras.t);
+        tl.to("#atras", { opacity: 0, y: -30, duration: .3, ease: "power2.in" }, A.atras.t + A.atras.dur - .3);
+      }
+      // painel (slide) como cartão flutuante
+      if (P.ini !== undefined) {
+        tl.fromTo(["#painel", "#painelBox"], { y: -900, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: "power3.out", ...IR }, P.ini);
+        (P.marcas || []).forEach((m, i) => {
+          tl.fromTo("#m" + i, { opacity: 0, scale: 1.25 }, { opacity: 1, scale: 1, duration: .3, ease: "back.out(2)", ...IR }, m.t);
+          tl.to("#m" + i, { opacity: 0, duration: .2 }, (P.marcas[i + 1] ? P.marcas[i + 1].t : P.fim) - .25);
+        });
+        tl.to(["#painel", "#painelBox"], { y: -900, duration: .3, ease: "power2.in" }, P.fim - .3);
+      }
+      // cartões (cartoes do config), um componente por estilo
+      X.cartoes.forEach((c, i) => {
+        const k = "#k" + i;
+        const limite = [X.cartoes[i + 1] ? X.cartoes[i + 1].t : D, (P.ini !== undefined && P.ini > c.t) ? P.ini : D].reduce((a, b) => Math.min(a, b));
+        const sai = Math.min(c.t + 2.4, limite - .3);
+        if (ESTILO === "demo") {  // cartão de saída: abre e a resposta é digitada
+          const el = document.getElementById("kt" + i), tx = document.getElementById("k" + i).dataset.texto;
+          tl.fromTo(k, { opacity: 0, y: 30, scaleY: .6, transformOrigin: "50% 0%" }, { opacity: 1, y: 0, scaleY: 1, duration: .3, ease: "power3.out", ...IR }, c.t);
+          DIG.push({ el, texto: tx, t0: c.t + .25, dur: Math.min(.9, tx.length * .035), n: -1 });
+          tl.to(k, { opacity: 0, y: -30, duration: .25, ease: "power2.in" }, sai);
+        } else if (ESTILO === "cinetico") {  // bloco roxo varre, a palavra bate por máscara, o bloco sai para a direita
+          tl.set(k, { opacity: 1 }, c.t);
+          tl.fromTo(k + " .slab", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: .28, ease: "power4.out", ...IR }, c.t);
+          tl.fromTo(k + " .tx span", { yPercent: 120 }, { yPercent: 0, duration: .32, ease: "expo.out", ...IR }, c.t + .12);
+          tl.fromTo(k, { scale: 1.06 }, { scale: 1, duration: .4, ease: "power2.out", ...IR }, c.t + .12);
+          tl.to(k + " .tx span", { yPercent: -120, duration: .25, ease: "power3.in" }, sai - .1);
+          tl.to(k + " .slab", { scaleX: 0, transformOrigin: "100% 50%", duration: .28, ease: "power3.in" }, sai);
+          tl.set(k, { opacity: 0 }, sai + .3);
+        } else if (ESTILO === "duelo") {  // veredito: entra da esquerda, ícone gira, traço se desenha sob o texto
+          tl.fromTo(k, { opacity: 0, x: -140 }, { opacity: 1, x: 0, duration: .38, ease: "power3.out", ...IR }, c.t);
+          tl.fromTo(k + " .ic", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: .4, ease: "back.out(2)", ...IR }, c.t + .1);
+          tl.fromTo(k + " .risco", { scaleX: 0 }, { scaleX: 1, duration: .45, ease: "power2.inOut", ...IR }, c.t + .35);
+          tl.to(k, { opacity: 0, x: 140, duration: .25, ease: "power2.in" }, sai);
+        } else if (ESTILO === "bastidor") {  // nota de voz: a bolha cresce, a onda pulsa, a transcrição aparece
+          ONDAS.push({ bars: gsap.utils.toArray(k + " .onda b") });
+          tl.fromTo(k, { opacity: 0, y: 20, scale: .94, transformOrigin: "10% 50%" }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: "power2.out", ...IR }, c.t);
+          tl.fromTo(k + " .tx", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .4, ease: "power2.out", ...IR }, c.t + .35);
+          tl.to(k, { opacity: 0, y: -14, duration: .35, ease: "power1.in" }, sai);
+        } else {  // aberto: anotação desce e assenta
+          tl.fromTo(k, { opacity: 0, y: -60, rotation: -4, scale: .9 }, { opacity: 1, y: 0, rotation: -1.5, scale: 1, duration: .42, ease: "back.out(1.5)", ...IR }, c.t);
+          tl.to(k, { opacity: 0, y: -40, duration: .25, ease: "power2.in" }, Math.min(c.t + 2.2, limite - .3));
+        }
+        if (i === X.cartoes.length - 1 && ESTILO !== "bastidor") { tl.to("#flash", { opacity: .18, duration: .03 }, c.t); tl.to("#flash", { opacity: 0, duration: .3 }, c.t + .03); }
+      });
+      const ultimo = X.pills.length ? X.pills[X.pills.length - 1].t + 2.4 : 0;
+      if (X.pills.length && ESTILO === "demo") {  // contador de passos: troca de passo na palavra dita
+        X.pills.forEach((c, i) => {
+          tl.fromTo("#ix" + i, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out", ...IR }, c.t);
+          tl.to("#ix" + i, { opacity: 0, x: 40, duration: .2 }, X.pills[i + 1] ? X.pills[i + 1].t - .05 : ultimo);
+        });
+      } else if (X.pills.length && ESTILO === "cinetico") {  // temas caem com gravidade e quicam, empilhados
+        X.pills.forEach((c, i) => {
+          tl.set("#ix" + i, { opacity: 1 }, c.t - .2);  // opacidade em set: no fromTo, prop só no "from" some quando o render salta direto para o meio
+          tl.fromTo("#ix" + i, { y: -700, rotation: i % 2 ? 9 : -9 }, { y: 0, rotation: i % 2 ? 3 : -3, duration: .7, ease: "bounce.out", ...IR }, c.t - .2);
+          tl.to("#ix" + i, { opacity: 0, y: 40, duration: .25 }, ultimo);
+        });
+      } else if (X.pills.length && ESTILO === "duelo") {  // A e B caem; o lado dito acende, o outro apaga
+        // estados explícitos (todo tween diz de onde parte): a entrada mexe só na posição; aceso/apagado mexem em opacidade, escala e borda
+        const NEU = { opacity: 1, scale: 1, borderColor: CVA("--marca-fundo", .2) }, ON = { opacity: 1, scale: 1.05, borderColor: "__COR__" },
+              OFF = { opacity: .45, scale: .96, borderColor: CVA("--marca-fundo", .2) };
+        const ps = X.pills.slice(0, 2);
+        ps.forEach((c, i) => {
+          const t0 = X.pills[0].t - .45 + i * .12;
+          tl.set("#ix" + i, NEU, t0);
+          tl.fromTo("#ix" + i, { y: -260 }, { y: 0, duration: .55, ease: "bounce.out", ...IR }, t0);
+        });
+        ps.forEach((c, i) => {
+          const antes = i === 0 ? [NEU, NEU] : [OFF, ON];   // estado de cada lado logo antes desta troca
+          tl.fromTo("#ix" + i, antes[i === 0 ? 0 : 0], { ...ON, duration: .2, ease: "power2.out", ...IR }, c.t);
+          if (ps.length > 1) tl.fromTo("#ix" + (1 - i), i === 0 ? NEU : ON, { ...OFF, duration: .2, ...IR }, c.t);
+        });
+        ps.forEach((c, i) => {
+          const fimEstado = ps.length > 1 ? (i === ps.length - 1 ? ON : OFF) : ON;
+          tl.fromTo("#ix" + i, { opacity: fimEstado.opacity, y: 0 }, { opacity: 0, y: -40, duration: .25, ...IR }, ultimo + i * .06);
+        });
+      } else if (X.pills.length && ESTILO === "bastidor") {  // etiquetas de papel coladas na palavra
+        X.pills.forEach((c, i) => {
+          tl.fromTo("#ix" + i, { opacity: 0, scale: 1.25, rotation: i % 2 ? 7 : -7 }, { opacity: 1, scale: 1, rotation: i % 2 ? 2 : -3, duration: .35, ease: "power3.out", ...IR }, c.t);
+          tl.to("#ix" + i, { opacity: 0, duration: .3 }, ultimo);
+        });
+      }
+      tl.fromTo(relogio, { t: 0 }, { t: D + CTA_D, duration: D + CTA_D, ease: "none", onUpdate: () => pinta(relogio.t), ...IR }, 0);
+      // índice de temas: aparece no 1º tema e acende cada um quando é dito (aberto)
+      if (X.pills.length && ESTILO === "aberto") {
+        tl.fromTo("#indice", { opacity: 0, x: 80 }, { opacity: 1, x: 0, duration: .4, ease: "power3.out", ...IR }, X.pills[0].t - .15);
+        X.pills.forEach((c, i) => {
+          tl.set("#indice .it", { backgroundColor: "rgba(0,0,0,0)", color: CVA("--marca-fundo", .55) }, c.t);
+          tl.set("#ix" + i, { backgroundColor: "__COR__", color: "#ffffff" }, c.t);
+          tl.fromTo("#ix" + i, { scale: 1.12 }, { scale: 1, duration: .3, ease: "back.out(1.7)", ...IR }, c.t);
+        });
+        tl.to("#indice", { opacity: 0, x: 80, duration: .3, ease: "power2.in" }, X.pills[X.pills.length - 1].t + 2.4);
+      }
+      // legenda em chip: a frase entra inteira (como nas referências); a palavra-chave dá o "pop" no instante em que é dita
+      X.caps.forEach(([a, b, ws], i) => {
+        tl.to("#c" + i, { opacity: 1, duration: .06 }, a);
+        tl.set("#c" + i + " .w", { opacity: 1 }, a);
+        ws.forEach((t, k) => {
+          const el = "#w" + i + "_" + k;
+          if (document.querySelector(el).classList.contains("hl"))
+            tl.fromTo(el, { scale: 1.3 }, { scale: 1, duration: .25, ease: "expo.out", ...IR }, t);
+        });
+        tl.to("#c" + i, { opacity: 0, duration: .05 }, Math.max(a + .15, b));
+      });
+      tl.fromTo("#barra", { scaleX: 0 }, { scaleX: 1, duration: D, ease: "none", ...IR }, 0);
+      // CTA aberto: mesmos instantes do CTA padrão (brilho +0,1 · pouso +1,9 · texto +1,95 · botão +2,1 · linha +2,25)
+      tl.fromTo("#fim", { scale: 1.08 }, { scale: 1, duration: CTA_D, ease: "none", ...IR }, D);
+      tl.fromTo("#ctaLinha", { scaleX: 0 }, { scaleX: 1, duration: .55, ease: "power3.inOut", ...IR }, D + .1);
+      tl.fromTo("#ctaMarca", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .7, ease: "power3.out", ...IR }, D + .25);
+      tl.fromTo("#ctaMarca .ponto", { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: .3, ease: "power3.out", ...IR }, D + 1.8);
+      tl.fromTo("#ctaTxt", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", ...IR }, D + 1.95);
+      tl.fromTo("#ctaBtn", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .35, ease: "back.out(1.6)", ...IR }, D + 2.1);
+      tl.fromTo("#ctaUser", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out", ...IR }, D + 2.25);
+      tl.to("#ctaBtn", { scale: 1.04, duration: .4, yoyo: true, repeat: 1, ease: "sine.inOut" }, D + 2.6);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

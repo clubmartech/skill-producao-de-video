@@ -1,0 +1,139 @@
+{
+ "tipo": "reels",
+ "DUR": 40.2,
+ "env": "if(lt(t,28.31),1.0,if(lt(t,28.77),0.3,if(lt(t,35.6),1.0,2.6)))",
+ "EV": [
+  [
+   "swish-agudo",
+   0.55,
+   -18,
+   "zoom out do rosto"
+  ],
+  [
+   "whoosh-curto",
+   7.65,
+   -12,
+   "P1 → P2"
+  ],
+  [
+   "pouso-leve",
+   8.5,
+   -14,
+   "pill Produto"
+  ],
+  [
+   "pouso-leve",
+   9.08,
+   -15,
+   "pill Serviço"
+  ],
+  [
+   "pouso-leve",
+   9.6,
+   -14,
+   "pill Processo"
+  ],
+  [
+   "entrada-whoosh",
+   11.75,
+   -11,
+   "cartão chega"
+  ],
+  [
+   "pop",
+   13.68,
+   -13,
+   "pill Nova versão"
+  ],
+  [
+   "whoosh-curto",
+   15.55,
+   -12,
+   "P2 → P3"
+  ],
+  [
+   "pop",
+   17.34,
+   -14,
+   "Ferramentas"
+  ],
+  [
+   "pop",
+   18.26,
+   -14,
+   "Técnicas"
+  ],
+  [
+   "pop",
+   18.74,
+   -14,
+   "Métodos"
+  ],
+  [
+   "pouso-leve",
+   21.5,
+   -14,
+   "chip resolver"
+  ],
+  [
+   "pouso-leve",
+   22.98,
+   -14,
+   "chip facilitar"
+  ],
+  [
+   "varredura-reversa",
+   24.1,
+   -14,
+   "P3 → P2 relação"
+  ],
+  [
+   "pop",
+   25.04,
+   -13,
+   "nó Inovação"
+  ],
+  [
+   "conexao",
+   26.5,
+   -16,
+   "anel"
+  ],
+  [
+   "pouso-leve",
+   27.1,
+   -14,
+   "pill Tecnologia"
+  ],
+  [
+   "impacto-curto",
+   28.58,
+   -6,
+   "Não necessariamente."
+  ],
+  [
+   "whoosh-curto",
+   29.5,
+   -12,
+   "P2 → P1"
+  ],
+  [
+   "brilho",
+   31.77,
+   -16,
+   "facilitar"
+  ],
+  [
+   "whoosh-longo",
+   36.4,
+   -12,
+   "feixes no logo"
+  ],
+  [
+   "sucesso",
+   36.75,
+   -17,
+   "CTA final (F + 1,15)"
+  ]
+ ]
+}

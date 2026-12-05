@@ -1,0 +1,36 @@
+<!-- Assinatura "tipografica" do shorts-reels: CTA sem logo, só com o nome da marca em texto.
+     Usada quando o config traz "identidade": {"assinatura": "tipografica", ...} (útil para marca pessoal ou quando não há
+     logo). O montar_short.py troca as regiões CTA:CSS, CTA:HTML e CTA:JS do modelo.html pelas
+     três regiões abaixo. Mesmos instantes do CTA padrão (brilho em +0,1 s, pouso em +1,9 s, texto em +1,95 s,
+     botão em +2,1 s, linha final em +2,25 s): o mixer não muda. Determinístico: só tweens GSAP da timeline. -->
+<!-- CTA:CSS -->
+      @font-face { font-family: "__FONTEMARCA__"; src: url("assets/__FONTEMARCAARQ__") format("__FONTEMARCAFMT__"); font-weight: 100 900; }
+      #cta { text-align: center; }
+      #ctaLinha { position: absolute; left: 130px; top: 760px; width: 820px; height: 8px; background: __COR__; transform-origin: 0 50%; transform: scaleX(0); }
+      #ctaMarca { position: absolute; left: 130px; width: 820px; top: 470px; font-family: "__FONTEMARCA__", serif; font-size: 190px; font-weight: 600;
+        letter-spacing: -.04em; line-height: 1; white-space: nowrap; clip-path: inset(0% 100% 0% 0%); }
+      #ctaMarca .ponto { color: __COR__; display: inline-block; }
+      #ctaTxt { position: absolute; left: 130px; width: 820px; top: 815px; font-size: 64px; font-weight: 600; line-height: 1.08; opacity: 0; }
+      #ctaBtnW { position: absolute; left: 130px; width: 820px; top: 1000px; }
+      #ctaBtn { display: inline-block; background: var(--marca-fundo-video); border-radius: 90px; padding: 26px 66px 30px; font-size: 52px; font-weight: 700; box-shadow: inset 0 0 0 6px __COR__; opacity: 0; }
+      #ctaUser { position: absolute; left: 130px; width: 820px; top: 1150px; font-size: 46px; font-weight: 600; color: #fff; opacity: .0; }
+<!-- CTA:HTML -->
+      <div class="scene clip" id="cta" data-start="__D__" data-duration="__CTA__" data-track-index="6" data-layout-allow-overlap>
+        <div class="glow"></div>
+        <div id="ctaMarca">__CTAMARCA__</div>
+        <div id="ctaLinha"></div>
+        <div id="ctaTxt">__CTATXT__</div>
+        <div id="ctaBtnW"><div id="ctaBtn">__CTABTN__</div></div>
+        <div id="ctaUser">__CTAUSER__</div>
+      </div>
+<!-- CTA:JS -->
+      // CTA tipográfico (3,8 s): 0,1 a linha de acento corre · 0,25–0,95 a marca abre da esquerda (clip-path, power3.out, sem rebote) ·
+      // 1,9 o ponto pousa (som "pouso") · 1,95 texto · 2,1 botão · 2,25 linha final → texto legível ~1,7 s.
+      tl.fromTo("#ctaLinha", { scaleX: 0 }, { scaleX: 1, duration: .55, ease: "power3.inOut", ...IR }, D + .1);
+      tl.fromTo("#ctaMarca", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: .7, ease: "power3.out", ...IR }, D + .25);
+      tl.fromTo("#ctaMarca", { scale: 1 }, { scale: 1.03, duration: CTA_D - 1, ease: "none", ...IR }, D + 1);
+      tl.fromTo("#ctaMarca .ponto", { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: .3, ease: "power3.out", ...IR }, D + 1.8);
+      tl.fromTo("#ctaTxt", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", ...IR }, D + 1.95);
+      tl.fromTo("#ctaBtn", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .35, ease: "back.out(1.6)", ...IR }, D + 2.1);
+      tl.fromTo("#ctaUser", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out", ...IR }, D + 2.25);
+      tl.to("#ctaBtn", { scale: 1.04, duration: .4, yoyo: true, repeat: 1, ease: "sine.inOut" }, D + 2.6);

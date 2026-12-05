@@ -1,0 +1,128 @@
+<!-- Fluxo entre sistemas (aprovado em 2026-10-04; origem: bloco 02 do experimento E5 "Dados em movimento"). Testado na cena 4 do teste CRM/ERP (v4).
+     Quando usar: a fala UNE ou INTEGRA sistemas ("quando a gente une essas duas ferramentas", "o dado vai do CRM para o ERP").
+     Não use como enfeite de cena sem integração — aí é slide da doca.
+
+     O que é: nós redondos com ícone da marca (contorno + rótulo na cor do tema do sistema), o nó infinito do Figma
+     no centro como hub, trilhas pontilhadas que abrem do hub e pacotes de luz correndo nó → hub → nó, um de cada vez,
+     na palavra dita. Nós grandes (tamanhos menores foram criticados como pequenos): círculo 236 px, ícone 204 px, rótulo 40 px.
+
+     Mídia em assets/ (não baixa nada; use ícones do seu kit de marca ou de um conjunto de licença livre):
+       icone-a.svg, icone-b.svg, icone-c.svg … um por sistema (pessoas, sacola, gráfico, quebra-cabeça etc.)
+       no-infinito.svg ← símbolo do hub (pode ser `simbolo.svg` da marca), SEM fundo e recortado no próprio conteúdo.
+
+     PARÂMETROS A TROCAR
+       - um .fx-no por sistema: id, left/top (= CENTRO do nó), --cor (cor de apoio por sistema: `--marca-apoio-N`),
+         ícone e rótulo. Rótulo em pill cheia na cor; a cor primária só com contorno (style="background: var(--marca-fundo-video);border:3px solid COR").
+       - #fxHub: left/top = centro do hub − metade do tamanho (380 × 290).
+       - FX.t0 (palavra que pede a ligação), FX.hub, FX.pacotes [origem, destino, instante], FX.viagem.
+       Posição: nada sob o rosto nem sob o título (o `check` acusa); rótulo fica 16 px abaixo do círculo.
+       Coloque o #fluxo como PRIMEIRO filho da cena: o canvas é transparente, mas na frente do título o `check` acusa texto coberto. -->
+<style>
+/*MARCA:BEGIN*/
+/* gerado por scripts/aplicar_marca.py a partir do marca.json de Empresa Exemplo */
+:root{
+  --marca-primaria: #2563EB;
+  --marca-primaria-rgb: 37,99,235;
+  --marca-clara: #628FF1;
+  --marca-clara-rgb: 98,143,241;
+  --marca-media: #2157CF;
+  --marca-escura: #143681;
+  --marca-escura-rgb: 20,54,129;
+  --marca-suave: #EEF3FD;
+  --marca-suave-2: #CFDDFB;
+  --marca-secundaria: #0F172A;
+  --marca-destaque: #F59E0B;
+  --marca-destaque-rgb: 245,158,11;
+  --marca-fundo: #FFFFFF;
+  --marca-fundo-rgb: 255,255,255;
+  --marca-texto: #111827;
+  --marca-texto-rgb: 17,24,39;
+  --marca-fundo-video: #0F172A;
+  --marca-fundo-video-rgb: 15,23,42;
+  --marca-fundo-video-2: #222A3B;
+  --marca-alerta: #E5484D;
+  --marca-apoio-1: #5A25EB;
+  --marca-apoio-1-rgb: 90,37,235;
+  --marca-apoio-2: #EB25B5;
+  --marca-apoio-2-rgb: 235,37,181;
+  --marca-apoio-3: #EB5A25;
+  --marca-apoio-3-rgb: 235,90,37;
+  --marca-apoio-4: #D7EB25;
+  --marca-apoio-4-rgb: 215,235,37;
+  --marca-apoio-5: #25EB3A;
+  --marca-apoio-5-rgb: 37,235,58;
+  --marca-apoio-6: #25E7EB;
+  --marca-apoio-6-rgb: 37,231,235;
+  --fonte-titulo: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+/*MARCA:END*/
+  .fx-no { position: absolute; width: 236px; height: 236px; margin: -118px 0 0 -118px; border-radius: 50%; border: 8px solid var(--cor); padding: 8px; background: var(--marca-fundo-video); opacity: 0; }
+  .fx-no img { width: 204px; height: 204px; display: block; }
+  .fx-rot { position: absolute; left: 50%; top: 236px; translate: -50% 0; white-space: nowrap; font-size: 40px; font-weight: 700; line-height: 1; padding: 12px 30px 15px; border-radius: 40px; }
+  #fxHub { opacity: 0; }
+  #fxHub img { width: 100%; height: 100%; display: block; }
+</style>
+<div id="fluxo" class="abs" style="left:0;top:0;width:1920px;height:1080px" data-layout-allow-overlap>
+  <svg id="fxTrilhas" class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="fxHub" class="abs" style="left:590px;top:495px;width:380px;height:290px"><img src="assets/no-infinito.svg" alt=""/></div>
+  <canvas id="fxPac" class="abs" style="left:0;top:0" width="1920" height="1080"></canvas>
+  <div class="fx-no" id="fxCRM" data-layout-allow-overflow style="left:360px;top:640px;--cor:var(--marca-apoio-1)"><img src="assets/icone-a.svg" alt=""/><div class="fx-rot" style="background:var(--marca-apoio-1);color:#fff">CRM</div></div>
+  <div class="fx-no" id="fxERP" data-layout-allow-overflow style="left:1200px;top:640px;--cor:var(--marca-apoio-1)"><img src="assets/icone-b.svg" alt=""/><div class="fx-rot" style="background:var(--marca-apoio-1);color:#fff">ERP</div></div>
+</div>
+<!-- GSAP — cole depois de criar `tl` (e do bloco PINTORES, uma vez por composição):
+
+  // pintores de canvas: rodam no onUpdate DA PRÓPRIA timeline (no onUpdate de um tween-âncora o quadro sai atrasado — lição do E6)
+  // cor da marca lida das variáveis CSS (canvas e atributos SVG não resolvem var()): CV("--marca-clara") · CVA("--marca-clara", .6)
+  window.CV = window.CV || ((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+  window.CVA = window.CVA || ((n, a) => `rgba(${CV(n + "-rgb")}, ${a})`);
+  const PINTORES = []; tl.eventCallback("onUpdate", () => { const t = tl.time(); PINTORES.forEach((f) => f(t)); });
+
+  // ===== fluxo-entre-sistemas =====
+  const FX = {
+    t0: 38.33,                      // a palavra que pede a ligação ("une")
+    hub: [780, 640],                // centro do nó infinito
+    nos: { CRM: "#fxCRM", ERP: "#fxERP" },
+    pacotes: [["CRM", "ERP", 39.01], ["ERP", "CRM", 39.87], ["CRM", "ERP", 41.89], ["ERP", "CRM", 42.0], ["CRM", "ERP", 43.15], ["ERP", "CRM", 44.0]],
+    viagem: .95,                    // s de cada pacote; ≥ 0,35 s entre pacotes que saem do mesmo nó
+  };
+  (() => {
+    const NS = "http://www.w3.org/2000/svg", svg = document.querySelector("#fxTrilhas"), [hx, hy] = FX.hub;
+    const pos = (k) => { const el = document.querySelector(FX.nos[k]); return [parseFloat(el.style.left), parseFloat(el.style.top)]; };
+    const meia = ([x, y], volta) => volta ? `C ${(x + hx) / 2} ${hy} ${(x + hx) / 2} ${y} ${x} ${y}` : `M ${x} ${y} C ${(x + hx) / 2} ${y} ${(x + hx) / 2} ${hy} ${hx} ${hy}`;
+    const mk = (d, vis) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("fill", "none");
+      if (vis) { p.setAttribute("stroke", CVA("--marca-clara", .6)); p.setAttribute("stroke-width", "6"); p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-dasharray", "2 18"); }
+      svg.appendChild(p); return p; };
+    Object.keys(FX.nos).forEach((k) => mk(meia(pos(k)), true));                                   // trilhas visíveis nó → hub
+    svg.style.clipPath = `circle(0px at ${hx}px ${hy}px)`;                                       // trilhas nascem fechadas (sem traço solto antes da palavra)
+    const rotas = FX.pacotes.map(([a, b]) => { const p = mk(meia(pos(a)) + " " + meia(pos(b), true), false); return [p, p.getTotalLength()]; });
+    const T = FX.t0, IRx = { immediateRender: false };
+    Object.values(FX.nos).forEach((id, i) => {
+      tl.fromTo(id, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(1.6)", ...IRx }, T - .1 + i * .08);   // nó: ~0,1 s antes do golpe
+      tl.fromTo(id + " .fx-rot", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .35, ease: "back.out(1.5)", ...IRx }, T + .12 + i * .08);
+    });
+    tl.fromTo("#fxHub", { scale: .55, rotation: -14, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: .6, ease: "power3.out", ...IRx }, T + .12);
+    tl.fromTo("#fxHub", { scale: 1 }, { scale: 1.05, duration: 6, ease: "none", ...IRx }, T + .72);                        // respira até a saída
+    tl.fromTo("#fxTrilhas", { clipPath: `circle(0px at ${hx}px ${hy}px)` }, { clipPath: `circle(1100px at ${hx}px ${hy}px)`, duration: .9, ease: "power2.inOut", ...IRx }, T + .2);
+    FX.pacotes.forEach(([a, b, s]) => {                                                                              // origem e destino pulsam
+      tl.fromTo(FX.nos[a], { scale: 1.1 }, { scale: 1, duration: .3, ease: "back.out(2)", ...IRx }, s);
+      tl.fromTo(FX.nos[b], { scale: 1.13 }, { scale: 1, duration: .32, ease: "back.out(2)", ...IRx }, s + FX.viagem - .02);
+    });
+    const cx = document.querySelector("#fxPac").getContext("2d"), hub = document.querySelector("#fxHub");
+    const cl = (v) => Math.max(0, Math.min(1, v)), eS = (u) => -(Math.cos(Math.PI * u) - 1) / 2;
+    PINTORES.push((t) => {                                                                                            // função pura do tempo
+      cx.clearRect(0, 0, 1920, 1080); let perto = 0;
+      FX.pacotes.forEach(([, , s], j) => { const u0 = (t - s) / FX.viagem; if (u0 < 0 || u0 > 1.25) return;
+        const [p, L] = rotas[j], u = eS(cl(u0));
+        for (let k = 16; k >= 0; k--) { const uk = u - k * .014; if (uk < 0 || (u0 >= 1 && uk >= 1)) continue;
+          const q = p.getPointAtLength(cl(uk) * L), f = 1 - k / 17;
+          cx.fillStyle = k === 0 ? "#fff" : `rgba(155,138,255,${.75 * f})`; cx.beginPath(); cx.arc(q.x, q.y, k === 0 ? 13 : 10 * f, 0, 6.2832); cx.fill(); }
+        if (u0 < 1) { const q = p.getPointAtLength(u * L), g = cx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 52);
+          g.addColorStop(0, CVA("--marca-clara", .6)); g.addColorStop(1, CVA("--marca-clara", 0)); cx.fillStyle = g; cx.beginPath(); cx.arc(q.x, q.y, 52, 0, 6.2832); cx.fill();
+          perto = Math.max(perto, Math.exp(-Math.pow((u - .5) / .08, 2))); } });
+      hub.style.filter = perto > .02 ? `drop-shadow(0 0 ${Math.round(34 * perto)}px rgba(155,138,255,${(.9 * perto).toFixed(2)}))` : "none";     // hub acende quando o pacote passa
+    });
+  })();
+  // saída da cena: sai("#fluxo", FIM_DA_CENA, { y: -30 });
+  // som: `zap` (pico 0,04 s) na saída de cada pacote marcado pela fala — no máx. 3; os de "manter vivo" ficam sem som.
+-->

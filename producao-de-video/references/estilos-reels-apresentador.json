@@ -1,0 +1,110 @@
+[
+  {
+    "id": "interface-limpa",
+    "objetivo": "explicacao",
+    "requisitos": [],
+    "composicao": "Rosto central; card fino em uma faixa livre; destaque roxo apenas na palavra-chave.",
+    "ritmo": "Entrada curta por opacidade no termo; corte seco entre frases.",
+    "limite": "Não usar telas decorativas sem função."
+  },
+  {
+    "id": "tutorial-em-tela",
+    "objetivo": "tutorial",
+    "requisitos": [
+      "captura-de-tela"
+    ],
+    "composicao": "Captura real em painel superior, apresentador em zona separada; zoom só na região operada.",
+    "ritmo": "Abrir painel no verbo de ação; marcar o clique realmente executado.",
+    "limite": "Nunca substituir a interface por stock ou mock inventado."
+  },
+  {
+    "id": "historia-em-dados",
+    "objetivo": "metricas",
+    "requisitos": [
+      "dados-com-fonte"
+    ],
+    "composicao": "Gráfico simples, unidade, período e fonte visíveis; rosto em janela separada.",
+    "ritmo": "Revelar o valor na menção; sustentar o gráfico para leitura.",
+    "limite": "Não extrapolar nem animar números sem fonte."
+  },
+  {
+    "id": "quadro-de-fluxo",
+    "objetivo": "processo",
+    "requisitos": [],
+    "composicao": "Quadro superior com até quatro nós por estado; apresentador abaixo.",
+    "ritmo": "Desenhar as conexões na ordem explicada; manter estados anteriores legíveis.",
+    "limite": "Dividir fluxos complexos em etapas, não reduzir a letra."
+  },
+  {
+    "id": "deck-de-passos",
+    "objetivo": "passos",
+    "requisitos": [],
+    "composicao": "Numeral dominante em cartões alternados com o rosto; rótulo de ação em uma linha.",
+    "ritmo": "Trocar o cartão quando o passo for anunciado; segurar até a instrução terminar.",
+    "limite": "Não avançar pela duração fixa do card."
+  },
+  {
+    "id": "produto-em-foco",
+    "objetivo": "review",
+    "requisitos": [
+      "captura-de-tela"
+    ],
+    "composicao": "Cartão com produto real, detalhe recortado e apresentador lateral ou inferior.",
+    "ritmo": "Sublinhar o recurso na fala; voltar ao rosto na avaliação.",
+    "limite": "Separar recurso demonstrado de opinião."
+  },
+  {
+    "id": "nota-editorial",
+    "objetivo": "opiniao",
+    "requisitos": [],
+    "composicao": "Retrato fixo, cartões de citação nas áreas livres, tipografia em dois níveis.",
+    "ritmo": "Uma citação curta por virada de argumento; deixar pausas respirarem.",
+    "limite": "Não colocar entre aspas paráfrases."
+  },
+  {
+    "id": "documentario-cinetico",
+    "objetivo": "historia",
+    "requisitos": [
+      "arquivo-licenciado"
+    ],
+    "composicao": "Alternar retrato e arquivo em alto contraste; um acento roxo identifica datas e lugares.",
+    "ritmo": "Acionar data e imagem na palavra correspondente; sustentar o crédito.",
+    "limite": "Não alterar imagem documental de modo a mudar seu sentido."
+  },
+  {
+    "id": "boletim-martech",
+    "objetivo": "noticia",
+    "requisitos": [
+      "fonte-editorial"
+    ],
+    "composicao": "Retrato de frente, manchete curta, faixa de fonte e data, documento na segunda zona.",
+    "ritmo": "Exibir a fonte quando citada; destacar apenas o trecho demonstrado.",
+    "limite": "Não usar ruído visual que pareça alerta sem necessidade."
+  },
+  {
+    "id": "replay-anotado",
+    "objetivo": "diagnostico",
+    "requisitos": [
+      "captura-de-tela"
+    ],
+    "composicao": "Congelar a captura demonstrada, com um contorno e uma seta; rosto em painel separado.",
+    "ritmo": "Congelar no evento real e retomar após a explicação.",
+    "limite": "Não mover ou recriar controles da interface para dramatizar."
+  },
+  {
+    "id": "grade-tipografica",
+    "objetivo": "contraste",
+    "requisitos": [],
+    "composicao": "Grade rígida com dois lados para antes/depois ou mito/fato; rosto fora da grade de leitura.",
+    "ritmo": "Trocar o foco apenas na virada da frase; manter o par legível.",
+    "limite": "Não depender só da cor para distinguir os lados."
+  },
+  {
+    "id": "hud-de-stack",
+    "objetivo": "arquitetura",
+    "requisitos": [],
+    "composicao": "Diagrama escuro com nós e conexões reais, respiro em torno do rosto, brilho restrito às relações ativas.",
+    "ritmo": "Acender a conexão quando o fluxo for explicado; congelar o estado final para leitura.",
+    "limite": "Não criar aparência de monitoramento ao vivo sem dados reais."
+  }
+]

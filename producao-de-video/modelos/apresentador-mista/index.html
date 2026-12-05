@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+/*MARCA:BEGIN*/
+/* gerado por scripts/aplicar_marca.py a partir do marca.json de Empresa Exemplo */
+:root{
+  --marca-primaria: #2563EB;
+  --marca-primaria-rgb: 37,99,235;
+  --marca-clara: #628FF1;
+  --marca-clara-rgb: 98,143,241;
+  --marca-media: #2157CF;
+  --marca-escura: #143681;
+  --marca-escura-rgb: 20,54,129;
+  --marca-suave: #EEF3FD;
+  --marca-suave-2: #CFDDFB;
+  --marca-secundaria: #0F172A;
+  --marca-destaque: #F59E0B;
+  --marca-destaque-rgb: 245,158,11;
+  --marca-fundo: #FFFFFF;
+  --marca-fundo-rgb: 255,255,255;
+  --marca-texto: #111827;
+  --marca-texto-rgb: 17,24,39;
+  --marca-fundo-video: #0F172A;
+  --marca-fundo-video-rgb: 15,23,42;
+  --marca-fundo-video-2: #222A3B;
+  --marca-alerta: #E5484D;
+  --marca-apoio-1: #5A25EB;
+  --marca-apoio-1-rgb: 90,37,235;
+  --marca-apoio-2: #EB25B5;
+  --marca-apoio-2-rgb: 235,37,181;
+  --marca-apoio-3: #EB5A25;
+  --marca-apoio-3-rgb: 235,90,37;
+  --marca-apoio-4: #D7EB25;
+  --marca-apoio-4-rgb: 215,235,37;
+  --marca-apoio-5: #25EB3A;
+  --marca-apoio-5-rgb: 37,235,58;
+  --marca-apoio-6: #25E7EB;
+  --marca-apoio-6-rgb: 37,231,235;
+  --fonte-titulo: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+/*MARCA:END*/
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--marca-fundo-video); font-family: var(--fonte-texto); color: #fff; }
+      #root { position: relative; width: 1920px; height: 1080px; background: var(--marca-fundo-video); overflow: hidden; }
+      .scene { position: absolute; inset: 0; }
+      .abs { position: absolute; }
+      /* mesa: o "papel" da referência vira preto + malha violeta + geometria da marca */
+      #mesh { position: absolute; inset: -15%; background:
+        radial-gradient(38% 42% at 22% 30%, rgb(var(--marca-primaria-rgb) / .30), transparent 70%),
+        radial-gradient(34% 40% at 82% 74%, rgb(var(--marca-escura-rgb) / .42), transparent 70%),
+        radial-gradient(30% 30% at 60% 10%, rgb(var(--marca-clara-rgb) / .14), transparent 70%); }
+      .rings { position: absolute; border-radius: 50%; }
+      .strip { opacity: 0; }
+      #grain { position: absolute; inset: -200px; opacity: .05; mix-blend-mode: screen;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"); }
+      #vig { display: none; }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+      /* cartão do rosto */
+      .cam { position: absolute; left: 0; top: 0; width: 650px; height: 864px; object-fit: cover; border-radius: 30px;
+        box-shadow: 0 40px 90px rgba(0,0,0,.65), 0 0 0 2px rgba(255,255,255,.14); transform-origin: 0 0; }
+      #full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; transform-origin: 0 0; }
+      /* cartão branco (o papel da referência) */
+      .card { position: absolute; background: var(--marca-fundo); color: var(--marca-texto); border-radius: 28px; box-shadow: 0 40px 90px rgba(0,0,0,.55); overflow: hidden; }
+      .lab { font-size: 32px; font-weight: 700; color: var(--marca-escura); display: inline-flex; align-items: center; border: 3px solid currentColor; border-radius: 60px; padding: 8px 30px 11px; }
+      
+      .lab.w { color: var(--marca-clara); }
+      .big { font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
+      .vl { color: var(--marca-clara); }
+      .pill { position: absolute; background: var(--marca-fundo-video); color: #fff; border-radius: 80px; font-weight: 700; white-space: nowrap; padding: 16px 34px 19px; font-size: 32px; box-shadow: inset 0 0 0 4px var(--marca-primaria); }
+      .tag { display: inline-flex; align-items: center; gap: 14px; background: var(--marca-fundo); color: var(--marca-texto); border-radius: 60px; padding: 14px 28px 14px 18px; font-size: 26px; font-weight: 600; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--marca-primaria); }
+      .bar { position: absolute; height: 54px; border-radius: 14px; }
+      .chk { display: flex; align-items: center; gap: 18px; font-size: 32px; font-weight: 600; }
+      .chk i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--marca-media); display: block; }
+      .node { position: absolute; transform: translate(-50%,-50%); background: var(--marca-fundo-video); color: #fff; border-radius: 80px; font-weight: 700; font-size: 32px; padding: 14px 30px 17px; border: 4px solid var(--marca-primaria); }
+      .bP, .cI, #lock, #dT1, #eT1, #gT1, #ltTag, #fT, #aT1, #sA .lab { opacity: 0; }
+      /* cartão final: feixes de luz com dispersão (bloco 06 do experimento E6, aprovado 2026-10-04) — só CSS + GSAP, sem canvas */
+      #fim { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--marca-fundo-video); }
+      #fGlow { position: absolute; left: 360px; top: 80px; width: 1200px; height: 860px; background: radial-gradient(50% 50% at 50% 50%, rgb(var(--marca-primaria-rgb) / .34), rgb(var(--marca-primaria-rgb) / 0) 70%); opacity: 0; }
+      #lgWrap { position: relative; width: 760px; height: 207px; }
+      #lgWrap img { position: absolute; left: 0; top: 0; width: 760px; height: 207px; }
+      /* logo em relevo escuro (já no 1º quadro) + logo aceso com máscara que segue o feixe e fica acesa (--trail) */
+      #lgDim { filter: brightness(.16) drop-shadow(-2px -2px 0 rgb(var(--marca-clara-rgb) / .45)) drop-shadow(4px 4px 3px rgba(0,0,0,.9)); }
+      #lgLit { --mx: -20%; --trail: 0; filter: drop-shadow(0 0 18px rgb(var(--marca-primaria-rgb) / .55));
+        -webkit-mask-image: linear-gradient(105deg, rgba(0,0,0,var(--trail)) 0%, rgba(0,0,0,var(--trail)) calc(var(--mx) - 14%), #000 var(--mx), rgba(0,0,0,0) calc(var(--mx) + 12%));
+        mask-image: linear-gradient(105deg, rgba(0,0,0,var(--trail)) 0%, rgba(0,0,0,var(--trail)) calc(var(--mx) - 14%), #000 var(--mx), rgba(0,0,0,0) calc(var(--mx) + 12%)); }
+      /* feixes: faixas verticais desfocadas, giradas −16°, somadas em "screen"; violeta, azul, um quente, núcleo branco e um largo e suave */
+      #beams { position: absolute; left: -400px; top: -500px; width: 2720px; height: 2080px; transform: rotate(-16deg); mix-blend-mode: screen; pointer-events: none; }
+      .beam { position: absolute; top: 0; left: 0; height: 2080px; filter: blur(14px); }
+      #bV { width: 300px; background: linear-gradient(90deg, rgb(var(--marca-primaria-rgb) / 0), rgb(var(--marca-clara-rgb) / .95) 50%, rgb(var(--marca-primaria-rgb) / 0)); }
+      #bB { width: 180px; background: linear-gradient(90deg, rgb(var(--marca-apoio-5-rgb) / 0), rgb(var(--marca-apoio-5-rgb) / .75) 50%, rgb(var(--marca-apoio-5-rgb) / 0)); }
+      #bW { width: 120px; background: linear-gradient(90deg, rgb(var(--marca-destaque-rgb) / 0), rgb(var(--marca-destaque-rgb) / .55) 50%, rgb(var(--marca-destaque-rgb) / 0)); }
+      #bC { width: 34px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.95) 50%, rgba(255,255,255,0)); filter: blur(4px); }
+      #bS { width: 700px; background: linear-gradient(90deg, rgb(var(--marca-primaria-rgb) / 0), rgb(var(--marca-primaria-rgb) / .28) 50%, rgb(var(--marca-primaria-rgb) / 0)); filter: blur(30px); }
+      #tagline, #cta, #url { opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="64" data-width="1920" data-height="1080">
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="64" data-track-index="0"></audio>
+
+      <!-- MESA permanente -->
+      <div class="scene clip" id="desk" data-start="0" data-duration="59.4" data-track-index="1">
+        <div id="mesh" style="opacity:.75"></div>
+        <img id="fGeoE" class="abs strip" src="assets/faixa-geo-esq.svg" style="left:0;top:0;width:124px;height:1080px"/>
+        <img id="fLisD" class="abs strip" src="assets/faixa-listras-dir.svg" style="left:1797px;top:84px;width:123px;height:1004px"/>
+        <img id="fLisE" class="abs strip" src="assets/faixa-listras-esq.svg" style="left:0;top:84px;width:123px;height:1004px"/>
+        <img id="fMenD" class="abs strip" src="assets/faixa-geo-dir.svg" style="left:1796px;top:0;width:124px;height:1080px"/>
+        <img id="fGeoD" class="abs strip" src="assets/faixa-geo-dir.svg" style="left:1796px;top:0;width:124px;height:1080px"/>
+        <img id="logoHud" class="abs" src="assets/logo-escuro.svg" style="left:0;top:81px;width:218px;height:60px"/>
+      </div>
+
+      <!-- túnel de anéis (D) e anéis da doca (G) -->
+      <div class="scene clip" id="tunel" data-start="31.27" data-duration="3.69" data-track-index="2">
+        <svg class="abs" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><g id="tun" fill="none" stroke="var(--marca-primaria)" stroke-width="3">
+          <circle class="tr" cx="960" cy="540" r="160"/><circle class="tr" cx="960" cy="540" r="260"/><circle class="tr" cx="960" cy="540" r="380"/>
+          <circle class="tr" cx="960" cy="540" r="520"/><circle class="tr" cx="960" cy="540" r="680"/><circle class="tr" cx="960" cy="540" r="860"/></g></svg>
+      </div>
+      
+      <!-- galáxia (E) -->
+      <video id="gal" class="clip" src="assets/galaxia.mp4" data-start="34.96" data-duration="5.88" data-track-index="3" muted playsinline
+        style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;filter:blur(0.8px) brightness(1.9) contrast(1.15) saturate(1.2)"></video>
+      <div class="scene clip" id="galScrim" data-start="34.96" data-duration="5.88" data-track-index="4"
+        style="background:linear-gradient(90deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.25) 42%, transparent 65%)"><div id="galFade" class="abs" style="inset:0;background: var(--marca-fundo-video);opacity:0"></div></div>
+
+      <!-- A · o paradoxo -->
+      <div class="scene clip" id="sA" data-start="0" data-duration="5.3" data-track-index="6">
+        <div class="lab w abs" style="left:820px;top:170px">O paradoxo</div>
+        <div id="aT1" class="big abs" style="left:820px;top:262px;font-size:104px">Parece confuso</div>
+        <div id="aT2" class="big abs" style="left:820px;top:262px;font-size:104px;opacity:0">Parece complexo</div>
+        <div id="aT3" class="big abs" style="left:820px;top:262px;font-size:104px;opacity:0">É tudo <span class="vl">Sistêmico.</span></div>
+        <svg id="aLines" class="abs" style="left:0;top:0;opacity:0" width="1920" height="1080"><g stroke="var(--marca-primaria)" stroke-width="3">
+          <line x1="1060" y1="560" x2="1540" y2="560"/><line x1="1060" y1="680" x2="1540" y2="680"/><line x1="1060" y1="800" x2="1540" y2="800"/>
+          <line x1="1060" y1="560" x2="1060" y2="800"/><line x1="1540" y1="560" x2="1540" y2="800"/></g></svg>
+        <div class="pill aP" style="box-shadow:inset 0 0 0 4px var(--marca-apoio-1)">Área A</div>
+        <div class="pill aP" style="box-shadow:inset 0 0 0 4px var(--marca-apoio-2)">Área B</div>
+        <div class="pill aP" style="box-shadow:inset 0 0 0 4px var(--marca-apoio-3)">Área C</div>
+        <div class="pill aP" style="box-shadow:inset 0 0 0 4px var(--marca-apoio-4)">Área D</div>
+        <div class="pill aP" style="box-shadow:inset 0 0 0 4px var(--marca-apoio-5)">Área E</div>
+        <div class="pill aP" style="box-shadow:inset 0 0 0 4px var(--marca-apoio-6)">Área F</div>
+      </div>
+
+      <!-- B · cartão da formação -->
+      <div class="scene clip" id="sB" data-start="8.8" data-duration="5.7" data-track-index="6">
+        <div id="bCard" class="card" style="left:760px;top:173px;width:1010px;height:734px;padding:70px 80px">
+          <div class="lab">A oferta</div>
+          <div class="big" style="font-size:66px;margin-top:34px;color: var(--marca-texto)">Uma oferta,<br>três frentes.</div>
+          <div class="abs" style="left:80px;top:420px;display:flex;gap:22px">
+            <div class="pill bP" style="position:relative">Frente A</div>
+            <div class="pill bP" style="position:relative">Frente B</div>
+            <div class="pill bP" style="position:relative">Frente C</div>
+          </div>
+          <div class="abs" style="left:80px;top:580px;display:flex;gap:70px;font-size:30px;font-weight:600;color:var(--marca-escura)">
+            <div><span style="font-size:64px;font-weight:600;color: var(--marca-texto)">+ de <span id="nMod">0</span></span> itens</div>
+                      </div>
+        </div>
+      </div>
+
+      <!-- C · a janela do gap -->
+      <div class="scene clip" id="sC" data-start="14.5" data-duration="16.77" data-track-index="6">
+        <div id="win" class="card" style="left:150px;top:200px;width:1180px;height:790px">
+          <div style="height:62px;background:var(--marca-suave);display:flex;align-items:center;padding:0 26px;gap:12px">
+            <i style="width:16px;height:16px;border-radius:50%;background:var(--marca-suave-2);display:block"></i><i style="width:16px;height:16px;border-radius:50%;background:var(--marca-suave-2);display:block"></i><i style="width:16px;height:16px;border-radius:50%;background:var(--marca-suave-2);display:block"></i>
+            <div style="flex:1;text-align:center;font-size:22px;font-weight:500;color:var(--marca-media);margin-right:70px">dados.csv — diagnóstico</div></div>
+          <div class="lab abs" style="left:70px;top:110px">O gap</div>
+          <div class="abs" style="right:70px;top:112px;font-size:22px;font-weight:600;color:var(--marca-escura)">● Exemplo ilustrativo</div>
+          <!-- linha que se abre -->
+          <div id="gL" class="abs" style="left:70px;top:212px;width:520px;height:6px;background:var(--marca-primaria);border-radius:3px"></div>
+          <div id="gR" class="abs" style="left:590px;top:212px;width:520px;height:6px;background:var(--marca-primaria);border-radius:3px"></div>
+          <div id="gTag" class="abs" style="left:540px;top:188px;width:100px;text-align:center;font-size:30px;font-weight:600;color:var(--marca-alerta);opacity:0">Gap</div>
+          <div id="cE1" class="abs tag" style="left:70px;top:262px;background:var(--marca-suave);opacity:0">Empresas do segmento</div>
+          <div id="cE2" class="abs tag" style="left:440px;top:262px;background:var(--marca-suave);opacity:0">Empresas maiores</div>
+          <div class="abs" style="left:70px;top:362px;font-size:26px;font-weight:600;color:#333">Equipes robustas</div>
+          <div class="bar" style="left:70px;top:400px;width:1040px;background:var(--marca-suave)"></div>
+          <div id="b1" class="bar" style="left:70px;top:400px;width:960px;background:var(--marca-primaria);transform-origin:0 50%;transform:scaleX(0)"></div>
+          <div class="abs" style="left:70px;top:482px;font-size:26px;font-weight:600;color:#333">Profissionais qualificados</div>
+          <div class="bar" style="left:70px;top:520px;width:1040px;background:var(--marca-suave)"></div>
+          <div id="b2" class="bar" style="left:70px;top:520px;width:340px;background:var(--marca-destaque);transform-origin:0 50%;transform:scaleX(0)"></div>
+          <div id="gBr" class="abs" style="left:410px;top:520px;width:620px;height:54px;border:3px dashed var(--marca-destaque);border-radius:14px;opacity:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--marca-destaque)">O que falta</div>
+          <div class="abs" style="left:70px;top:630px;display:grid;grid-template-columns:520px 520px;row-gap:26px">
+            <div class="chk cI"><i></i>Projetos</div><div class="chk cI"><i></i>Conhecimento técnico</div>
+            <div class="chk cI"><i></i>Produção</div><div class="chk cI"><i></i>Automações</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D · a virada -->
+      <div class="scene clip" id="sD" data-start="31.27" data-duration="3.69" data-track-index="6">
+        <div class="lab w abs" style="left:170px;top:400px">A virada</div>
+        <div id="dT1" class="big abs" style="left:170px;top:488px;font-size:76px">Ajudar<br>o mercado</div>
+        <div id="dT2" class="big abs vl" style="left:170px;top:488px;font-size:88px;opacity:0">Solução.</div>
+      </div>
+
+      <!-- E · universo -->
+      <div class="scene clip" id="sE" data-start="34.96" data-duration="5.88" data-track-index="6">
+        <div class="lab w abs" style="left:150px;top:380px">E daí surge</div>
+        <div id="eT1" class="big abs" style="left:150px;top:468px;font-size:120px">Sua marca</div>
+        <div id="eT2" class="big abs" style="left:150px;top:468px;font-size:120px;opacity:0">Pra entender</div>
+        <div id="eT3" class="big abs" style="left:150px;top:468px;font-size:120px;opacity:0">Esse <span class="vl">Universo.</span></div>
+      </div>
+
+      <!-- F · o mapa que desbloqueia -->
+      <div class="scene clip" id="sF" data-start="40.84" data-duration="7.65" data-track-index="6">
+        <div class="lab w abs" style="left:150px;top:200px">Como funciona</div>
+        <div id="fT" class="big abs" style="left:150px;top:290px;font-size:72px;opacity:0">Inúmeras <span class="vl">Possibilidades</span></div>
+        <svg class="abs" style="left:0;top:0" width="1920" height="1080"><g id="fLines" stroke="var(--marca-clara)" stroke-width="3" fill="none">
+          <line class="fl" x1="720" y1="610" x2="330" y2="430"/><line class="fl" x1="720" y1="610" x2="560" y2="880"/><line class="fl" x1="720" y1="610" x2="1100" y2="410"/>
+          <line class="fl" x1="720" y1="610" x2="300" y2="760"/><line class="fl" x1="720" y1="610" x2="1160" y2="800"/><line class="fl" x1="720" y1="610" x2="900" y2="930"/></g>
+          <circle id="fBurst" cx="720" cy="610" r="60" fill="none" stroke="var(--marca-clara)" stroke-width="6" opacity="0"/></svg>
+        <div class="node fN" style="left:330px;top:430px;border-color:var(--marca-apoio-1)" data-cor="var(--marca-apoio-1)">Sistema A</div><div class="node fN" style="left:560px;top:880px;border-color:var(--marca-apoio-2)" data-cor="var(--marca-apoio-2)">Sistema B</div><div class="node fN" style="left:1100px;top:410px;border-color:var(--marca-apoio-3)" data-cor="var(--marca-apoio-3)">Sistema C</div>
+        <div class="node fN" style="left:300px;top:760px;border-color:var(--marca-apoio-5)" data-cor="var(--marca-apoio-5)">Sistema D</div><div class="node fN" style="left:1160px;top:800px;border-color:var(--marca-apoio-6)" data-cor="var(--marca-apoio-6)">Sistema E</div><div class="node fN" style="left:900px;top:930px;border-color:var(--marca-apoio-4)" data-cor="var(--marca-apoio-4)">Sistema F</div>
+        <svg id="lock" class="abs" style="left:620px;top:470px;overflow:visible" width="200" height="240" viewBox="-30 -50 200 240">
+          <path id="shackle" d="M38 78 V48 a32 32 0 0 1 64 0 V78" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path id="shackleOpen" d="M38 92 V30 a32 32 0 0 1 64 0 V40" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity="0"/>
+          <rect x="16" y="74" width="108" height="86" rx="18" fill="var(--marca-primaria)"/><circle cx="70" cy="112" r="11" fill="#fff"/><rect x="65" y="114" width="10" height="24" rx="4" fill="#fff"/></svg>
+      </div>
+
+      <!-- G · você, depois -->
+      <div class="scene clip" id="sG" data-start="48.49" data-duration="10.91" data-track-index="6">
+        <div class="lab w abs" style="left:150px;top:330px">Você, depois</div>
+        <div id="gT1" class="big abs" style="left:150px;top:422px;font-size:100px">Mais<br>completo</div>
+        <div id="gT2" class="big abs" style="left:150px;top:422px;font-size:100px;opacity:0">Mais<br>robusto</div>
+        <div id="gT3" class="big abs vl" style="left:150px;top:422px;font-size:100px;opacity:0">Sistêmico</div>
+        <div id="gT4" class="big abs" style="left:150px;top:422px;font-size:100px;opacity:0">Mais<br>aprofundado.</div>
+        <div id="dock" class="abs" style="left:120px;top:900px;height:132px;padding:14px;border-radius:26px;background:rgb(var(--marca-fundo-video-rgb) / .78);box-shadow:0 0 0 2px rgb(var(--marca-clara-rgb) / .35);display:flex;gap:14px">
+          <img class="th" src="assets/slide1.jpg" style="height:104px;border-radius:10px;transform-origin:50% 100%;position:relative"/><img class="th" src="assets/slide2.jpg" style="height:104px;border-radius:10px;transform-origin:50% 100%;position:relative"/>
+          <img class="th" src="assets/slide3.jpg" style="height:104px;border-radius:10px;transform-origin:50% 100%;position:relative"/><img class="th" src="assets/slide4.jpg" style="height:104px;border-radius:10px;transform-origin:50% 100%;position:relative"/>
+          <img class="th" src="assets/slide5.jpg" style="height:104px;border-radius:10px;transform-origin:50% 100%;position:relative"/><img class="th" src="assets/slide6.jpg" style="height:104px;border-radius:10px;transform-origin:50% 100%;position:relative"/>
+        </div>
+      </div>
+
+      <!-- rosto: cartão contínuo + tela cheia na abertura -->
+      <video id="cam" class="clip cam" src="assets/cam.mp4" data-start="0" data-duration="59.4" data-track-index="10" muted playsinline></video>
+      <video id="full" class="clip" src="assets/rosto-cheio.mp4" data-start="5.3" data-duration="4.05" data-track-index="11" muted playsinline></video>
+      <div class="scene clip" id="lt" data-start="5.3" data-duration="3.5" data-track-index="12" style="pointer-events:none">
+        <div id="ltTag" class="tag abs" style="left:70px;top:920px;font-size:30px;background: var(--marca-fundo-video);color:#fff;box-shadow:inset 0 0 0 4px var(--marca-primaria);padding:16px 34px 19px"><b>Nome do apresentador</b><span style="color:var(--marca-clara)">· Cargo · Empresa · @perfil</span></div>
+      </div>
+
+      <!-- cartão final: feixes de luz com dispersão (E6 bloco 06, aprovado 2026-10-04) -->
+      <div class="scene clip" id="fim" data-start="59.4" data-duration="4.6" data-track-index="40">
+        <div id="fGlow"></div>
+        <div id="lgWrap"><img id="lgDim" src="assets/logo-escuro.svg" alt="" /><img id="lgLit" src="assets/logo-escuro.svg" alt="Logo" /></div>
+        <div id="tagline" style="margin-top:36px;font-size:56px;font-weight:700">Sua frase de assinatura</div>
+        <div id="cta" style="margin-top:44px;background: var(--marca-fundo-video);border-radius:80px;padding:22px 60px 26px;font-size:40px;font-weight:700;box-shadow:inset 0 0 0 5px var(--marca-primaria)">Saiba mais</div>
+        <div id="url" style="margin-top:26px;font-size:32px;font-weight:500;color:var(--marca-clara)">exemplo.com · @exemplo</div>
+        <div id="beams" data-layout-allow-overflow><div id="bS" class="beam"></div><div id="bW" class="beam"></div><div id="bB" class="beam"></div><div id="bV" class="beam"></div><div id="bC" class="beam"></div></div>
+      </div>
+      <div class="scene clip" id="fx" data-start="0" data-duration="64" data-track-index="41" style="pointer-events:none"><div id="grain"></div><div id="vig"></div><div id="flash"></div></div>
+    </div>
+    <script>
+      // cor da marca lida das variáveis CSS (GSAP, canvas e atributos não resolvem var() em strings): CV("--marca-clara")
+      window.CV = window.CV || ((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim());
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const Q = (s) => gsap.utils.toArray(s);
+      const IR = { immediateRender: false };
+      // fundo vivo: nada para por completo
+                        tl.to("#mesh", { x: 60, y: -30, scale: 1.08, duration: 59.4, ease: "sine.inOut" }, 0);
+      tl.to("#grain", { x: -110, y: -90, duration: 64, ease: "steps(320)" }, 0);
+      const flash = (t, o = .7) => { tl.to("#flash", { opacity: o, duration: .03 }, t); tl.to("#flash", { opacity: 0, duration: .3, ease: "power2.out" }, t + .03); };
+
+      // ---------- cartão do rosto: posições (x, y, escala do 650x864) ----------
+      const P = { esq: [170, 173, .85], pip: [1390, 350, .55], centro: [651, 128, .95], canto: [1614, 726, .385], dir: [1360, 272, .62], doca: [1180, 96, .7] };
+      const at = (k) => ({ x: P[k][0], y: P[k][1], scale: P[k][2] });
+      tl.fromTo("#cam", { x: 960 - 325 * 2.3, y: 540 - 380 * 2.3, scale: 2.3 }, { ...at("esq"), duration: .9, ease: "power3.inOut" }, 0);
+      tl.set("#cam", { x: -2400 }, 5.3); tl.set("#cam", at("esq"), 9.34);
+      tl.to("#cam", { ...at("pip"), duration: .5, ease: "power3.inOut" }, 14.25);
+      tl.to("#cam", { ...at("centro"), duration: .55, ease: "power3.inOut" }, 31.2);
+      tl.to("#cam", { ...at("canto"), duration: .55, ease: "power3.inOut" }, 34.96);
+      tl.to("#cam", { ...at("dir"), duration: .5, ease: "power3.inOut" }, 40.7);
+      tl.to("#cam", { ...at("doca"), duration: .6, ease: "power3.inOut" }, 48.45);
+      tl.set("#cam", { clipPath: "inset(0px 0px 0px 0px round 30px)" }, 0);
+      tl.to("#cam", { clipPath: "inset(107px 0px 107px 0px round 325px)", duration: .5, ease: "power3.inOut" }, 14.25);
+      tl.to("#cam", { clipPath: "inset(0px 0px 0px 0px round 30px)", duration: .5, ease: "power3.inOut" }, 31.2);
+      tl.to("#cam", { clipPath: "inset(107px 0px 107px 0px round 325px)", duration: .55, ease: "power3.inOut" }, 34.96);
+      tl.to("#cam", { clipPath: "inset(0px 0px 0px 0px round 30px)", duration: .5, ease: "power3.inOut" }, 40.7);
+      // respiração do cartão (rotação mínima, não briga com x/y/escala)
+      tl.fromTo("#cam", { rotation: -.4 }, { rotation: .4, duration: 6, ease: "sine.inOut", yoyo: true, repeat: 8, ...IR }, 0.01);
+
+      // ---------- A · o paradoxo (0–5.3): pills já em queda no 1º quadro ----------
+      const A0 = .85;
+      const pileX = [1000, 1450, 1120, 1540, 1080, 1480], pileY = [470, 450, 600, 650, 770, 880], pileR = [-8, 6, -5, 8, -9, 6];
+      const gridX = [1060, 1540, 1060, 1540, 1060, 1540], gridY = [560, 560, 680, 680, 800, 800];
+      Q(".aP").forEach((el, i) => {
+        tl.set(el, { left: 0, top: 0, xPercent: -50, yPercent: -50 }, 0);
+        tl.fromTo(el, { x: 2150 + i * 60, y: pileY[i] + 40, rotation: pileR[i] * 3 },
+          { x: pileX[i], y: pileY[i], rotation: pileR[i], duration: .5 + i * .14, ease: "back.out(1.5)" }, A0 + i * .04);
+        tl.to(el, { x: (i % 2 ? "+=" : "-=") + (8 + (i * 5) % 9), duration: .08, repeat: 7, yoyo: true, ease: "none" }, 2.35 + i * .03);
+        tl.to(el, { x: gridX[i], y: gridY[i], rotation: 0, duration: .5, ease: "power3.out" }, 4.05 + i * .03);
+              });
+      tl.to("#aLines", { opacity: 1, duration: .35 }, 4.45);
+      tl.to(["#aT1", "#sA .lab"], { opacity: 1, duration: .25, ease: "power2.out" }, .72); tl.to("#aT1", { opacity: 0, duration: .12 }, 1.18); tl.fromTo("#aT2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .25, ease: "power3.out", ...IR }, 1.32);
+      tl.to("#aT2", { opacity: 0, filter: "blur(10px)", duration: .14 }, 3.4); tl.fromTo("#aT3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out", ...IR }, 3.55);
+
+      // ---------- B · tela cheia → encolhe para o cartão (o gesto da referência) ----------
+      tl.fromTo("#full", { scale: 1, x: 0, y: 0 }, { scale: 1.04, x: -38, y: -22, duration: 3.5, ease: "sine.out", ...IR }, 5.3);
+      tl.fromTo("#full", { clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: "inset(0px 555px 0px 555px round 44px)", duration: .32, ease: "power3.inOut", ...IR }, 8.8);
+      tl.to("#full", { scale: .6815, x: 170 - 555 * .6815, y: 173, duration: .55, ease: "power3.inOut" }, 8.8);
+      tl.fromTo("#ltTag", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: "power3.out", ...IR }, 5.75);
+      tl.to("#ltTag", { x: -40, opacity: 0, duration: .25, ease: "power2.in" }, 8.5);
+      tl.fromTo("#bCard", { x: 760 }, { x: 0, duration: .55, ease: "power3.out" }, 9.05);
+      Q(".bP").forEach((el, i) => tl.fromTo(el, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(2)", ...IR }, [11.16, 12.06, 12.92][i]));
+      const conta = (sel, alvo, t0, d) => { const o = { v: 0 }; tl.to(o, { v: alvo, duration: d, ease: "expo.out", onUpdate: () => { document.querySelector(sel).textContent = Math.round(o.v); } }, t0); };
+      conta("#nMod", 10, 9.6, 1.6);
+      tl.to("#bCard", { y: -8, duration: 3, ease: "sine.inOut" }, 10.6);
+
+      // ---------- C · o gap (14.5–31.27) ----------
+      tl.fromTo("#win", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .35, ease: "power3.out", ...IR }, 14.5);
+      tl.to("#gL", { x: -40, duration: .5, ease: "power3.out" }, 16.42); tl.to("#gR", { x: 40, duration: .5, ease: "power3.out" }, 16.42);
+      tl.fromTo("#gTag", { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .35, ease: "back.out(2)", ...IR }, 16.5);
+      tl.fromTo("#cE1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out", ...IR }, 18.08);
+      tl.fromTo("#cE2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out", ...IR }, 20.0);
+      tl.fromTo("#b1", { scaleX: 0 }, { scaleX: 1, duration: .9, ease: "expo.out", ...IR }, 21.34);
+      tl.fromTo("#b2", { scaleX: 0 }, { scaleX: 1, duration: .7, ease: "expo.out", ...IR }, 22.94);
+      tl.fromTo("#gBr", { opacity: 0 }, { opacity: 1, duration: .3, ...IR }, 23.7);
+      tl.to("#gBr", { scale: 1.03, duration: .4, yoyo: true, repeat: 1, ease: "sine.inOut" }, 24.76);
+      Q(".cI").forEach((el, i) => tl.fromTo(el, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: .3, ease: "power3.out", ...IR }, [26.96, 27.88, 29.06, 30.06][i]));
+      tl.to("#win", { y: -10, duration: 16, ease: "sine.inOut" }, 14.9);
+
+      // ---------- D · a virada (túnel) ----------
+      Q(".tr").forEach((el, i) => tl.fromTo(el, { scale: .55, opacity: 0, transformOrigin: "960px 540px" }, { scale: 1.25, opacity: .8 - i * .1, duration: 3.69, ease: "power1.in", ...IR }, 31.27 + i * .05));
+      tl.fromTo("#dT1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: .35, ease: "power3.out", ...IR }, 32.6);
+      tl.to("#dT1", { opacity: 0, filter: "blur(10px)", duration: .14 }, 33.84); tl.to("#sD .lab", { color: "#fff", duration: .2 }, 34.0); tl.fromTo("#dT2", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .4, ease: "expo.out", ...IR }, 34.0);
+
+      // ---------- E · universo ----------
+      tl.fromTo("#gal", { scale: 1.0 }, { scale: 1.1, duration: 5.88, ease: "none", ...IR }, 34.96);
+      tl.fromTo("#eT1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .4, ease: "power3.out", ...IR }, 35.3);
+      tl.to("#eT1", { opacity: 0, filter: "blur(10px)", duration: .14 }, 38.46); tl.fromTo("#eT2", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out", ...IR }, 38.62);
+      tl.to("#eT2", { opacity: 0, filter: "blur(10px)", duration: .14 }, 39.82); tl.fromTo("#eT3", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out", ...IR }, 39.97);
+
+      // ---------- F · mapa e desbloqueio ----------
+      Q(".fN").forEach((el, i) => tl.fromTo(el, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: "back.out(2)", ...IR }, 40.86 + i * .08));
+      Q(".fl").forEach((el, i) => { const L = Math.hypot(el.x2.baseVal.value - el.x1.baseVal.value, el.y2.baseVal.value - el.y1.baseVal.value);
+        tl.set(el, { attr: { "stroke-dasharray": L, "stroke-dashoffset": L } }, 40.84);
+        tl.to(el, { attr: { "stroke-dashoffset": 0 }, duration: .45, ease: "power2.out" }, 41.6 + i * .4); });
+      tl.fromTo("#lock", { scale: .4, opacity: 0, transformOrigin: "100px 160px" }, { scale: 1, opacity: 1, duration: .4, ease: "back.out(2)", ...IR }, 41.0);
+      tl.to("#lock", { scale: 1.06, duration: .25, yoyo: true, repeat: 3, ease: "sine.inOut" }, 44.0);
+      tl.set("#shackle", { opacity: 0 }, 45.06); tl.set("#shackleOpen", { opacity: 1 }, 45.06);
+      tl.fromTo("#shackleOpen", { y: 10 }, { y: 0, duration: .35, ease: "back.out(3)", ...IR }, 45.06);
+      tl.to("#lock", { scale: 1.25, duration: .3, ease: "back.out(3)" }, 45.06);
+      Q(".fN").forEach((el, i) => tl.to(el, { boxShadow: "0 0 34px " + getComputedStyle(el).borderTopColor, scale: 1.08, duration: .25, ease: "back.out(2)" }, 45.08 + i * .03));
+      tl.to("#fLines", { attr: { stroke: "#ffffff" }, duration: .2 }, 45.08);
+      tl.fromTo("#fBurst", { attr: { r: 60 }, opacity: .9 }, { attr: { r: 700 }, opacity: 0, duration: 1.0, ease: "expo.out", ...IR }, 45.06);
+      flash(45.06, .42);
+      tl.fromTo("#fT", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out", ...IR }, 46.3);
+      tl.to(".fN", { y: "-=10", duration: 1.6, yoyo: true, repeat: 1, ease: "sine.inOut", stagger: .1 }, 45.5);
+
+      // ---------- G · você, depois + doca ----------
+      tl.fromTo("#dock", { x: 900, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: "power3.out", ...IR }, 48.5);
+      tl.to("#dock", { x: -50, duration: 10, ease: "none" }, 49.2);
+            tl.fromTo("#gT1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .35, ease: "power3.out", ...IR }, 50.95);
+      const troca = (a, b, t) => { tl.to(a, { opacity: 0, filter: "blur(10px)", duration: .14 }, t - .16); tl.fromTo(b, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .3, ease: "power3.out", ...IR }, t); };
+      troca("#gT1", "#gT2", 52.5); troca("#gT2", "#gT3", 55.2); troca("#gT3", "#gT4", 58.1);
+      tl.to("#sG .lab", { color: "#fff", duration: .2 }, 55.2); tl.to("#sG .lab", { color: CV("--marca-clara"), duration: .2 }, 58.1);
+      const HL = [51.05, 52.45, 54.35, 55.15, 56.7, 58.05];
+      tl.to(".th", { opacity: .5, duration: .3 }, 50.8);
+      Q(".th").forEach((el, i) => { const fim = i < 5 ? HL[i + 1] - .1 : 59.0;
+        tl.set(el, { zIndex: 5 }, HL[i]); tl.to(el, { scale: 1.9, opacity: 1, boxShadow: "0 0 0 2px " + CV("--marca-primaria") + ", 0 18px 40px rgba(0,0,0,.7)", duration: .35, ease: "power3.out" }, HL[i]);
+        tl.to(el, { scale: 1, opacity: .5, boxShadow: "0 0 0 0 rgba(0,0,0,0)", duration: .3, ease: "power2.inOut" }, fim); tl.set(el, { zIndex: 1 }, fim + .3); });
+
+      // ---------- faixas do Figma: uma por cena, logo no lado oposto ----------
+      const faixa = (sel, t0, t1, lado) => { const dx = lado === "e" ? -130 : 130;
+        tl.fromTo(sel, { x: dx, opacity: 1 }, { x: 0, duration: .45, ease: "power3.out", ...IR }, t0);
+        tl.to(sel, { x: dx, duration: .3, ease: "power2.in" }, t1 - .32); tl.set(sel, { opacity: 0 }, t1); };
+      faixa("#fGeoE", .75, 5.3, "e"); faixa("#fGeoE", 9.0, 14.5, "e"); faixa("#fLisD", 14.5, 31.27, "d");
+      faixa("#fLisE", 31.27, 34.96, "e"); faixa("#fLisD", 40.84, 48.49, "d"); faixa("#fGeoD", 48.49, 59.4, "d");
+      const logoEm = (x, t) => tl.to("#logoHud", { x, duration: .45, ease: "power3.inOut" }, t);
+      tl.set("#logoHud", { x: 1630, opacity: 0 }, 0); tl.to("#logoHud", { opacity: 1, duration: .3, ease: "power2.out" }, .8); logoEm(70, 14.4); logoEm(1630, 31.2); logoEm(70, 40.75);
+      // sem barra de transição: ela cruzava a tela junto com a faixa da cena (faixa sobre faixa — regra do dono, 2026-10-03).
+      // A troca de faixa (uma sai, a outra entra pelo lado oposto) já marca a troca de cena.
+      // ---------- saídas: nada some cortado ----------
+      const sai = (sel, t, v = {}) => tl.to(sel, { opacity: 0, duration: .28, ease: "power2.in", ...v }, t - .32);
+      sai("#bCard", 14.5, { x: 140 });
+      sai("#win", 31.27, { y: 50 });
+      sai("#sD .lab, #dT2", 34.96, { x: -40 }); sai(".tr", 34.96, { scale: 1.6 });
+      sai("#sE .lab, #eT3", 40.84, { x: -40 }); tl.to("#galFade", { opacity: 1, duration: .3, ease: "power2.in" }, 40.54);
+      sai("#lock", 48.49, { scale: .5 }); sai(".fN", 48.49, { scale: .6, stagger: .02 }); sai("#fLines, #fBurst", 48.49); sai("#sF .lab, #fT", 48.49, { y: -20 });
+      sai("#sG .lab, #gT4", 59.4, { x: -40 }); sai("#dock", 59.4, { y: 60 });
+      // ---------- cartão final: feixes de luz com dispersão (E6 bloco 06) ----------
+      // Os feixes cruzam o logo em ~0,8 s; a máscara acende o logo atrás do feixe e ele fica aceso (sem escala com rebote).
+      // Um clarão só (os 5 feixes passam juntos em 0,14 s) → bem abaixo de 3 clarões/s. Vivo até o fim: feixe largo + brilho respirando.
+      const F = 59.4, FD = 4.6;
+      tl.fromTo("#beams .beam", { x: -700 }, { x: 2900, duration: 1.5, ease: "power2.inOut", stagger: .035, ...IR }, F);
+      tl.fromTo("#bS", { x: -900 }, { x: 1900, duration: FD - 1.3, ease: "power1.inOut", ...IR }, F + 1.3);
+      tl.fromTo("#lgLit", { "--mx": "-20%" }, { "--mx": "125%", duration: 1.15, ease: "power2.inOut", ...IR }, F + .32);
+      tl.fromTo("#lgLit", { "--trail": 0 }, { "--trail": .45, duration: .6, ease: "none", ...IR }, F + .4);
+      tl.to("#lgLit", { "--trail": 1, duration: .45, ease: "power2.out" }, F + 1.15);
+      tl.fromTo("#lgWrap", { scale: .96 }, { scale: 1, duration: FD, ease: "power2.out", ...IR }, F);              // logo: empurrão lento, sem rebote
+      tl.fromTo("#fGlow", { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: 1.0, ease: "power2.out", ...IR }, F + 1.1);
+      tl.to("#fGlow", { scale: 1.06, duration: FD - 2.1, ease: "sine.inOut" }, F + 2.1);
+      tl.fromTo("#tagline", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, ease: "power3.out", ...IR }, F + 1.0);
+      tl.fromTo("#cta", { opacity: 0, y: 24, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .45, ease: "back.out(1.6)", ...IR }, F + 1.3);
+      tl.fromTo("#url", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .45, ease: "power3.out", ...IR }, F + 1.6);
+      tl.to("#cta", { scale: 1.04, duration: .45, yoyo: true, repeat: 3, ease: "sine.inOut" }, F + 2.0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
